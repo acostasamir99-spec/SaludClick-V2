@@ -47,11 +47,6 @@ async function startServer() {
         await pool.query("SELECT 1");
         console.log("✅ Conexión a PostgreSQL exitosa");
         await prisma.$connect();
-        if (process.env.RENDER === 'true') {
-            await require('./src/config/farmacia-catalogo-schema').ensureUnitsPerBox(pool).catch(error => {
-                console.error('No se pudo preparar la cantidad por caja del catálogo.', error.code || error.name);
-            });
-        }
         console.log("✅ Conexión de Prisma a PostgreSQL exitosa");
 
         httpServer.listen(PORT, () => {

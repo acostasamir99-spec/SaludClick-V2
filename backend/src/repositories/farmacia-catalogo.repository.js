@@ -44,7 +44,9 @@ function createCatalogoRepository(db) {
             if(!id&&!p.puede_crear)throw fallo(403,'CATALOGO_ALTA_NO_AUTORIZADA');
             if(id)await verificarEdicion(c,actorId,id,input.version);
             if(!(await c.query('SELECT id FROM categorias WHERE id=$1',[input.categoria_id])).rows.length)throw fallo(400,'CATEGORIA_INVALIDA');
-            const actual=id?(await c.query(`SELECT imagen,stock,presentacion,stock_minimo,unidades_por_caja FROM medicamentos WHERE id=$1 FOR UPDATE`,[id])).rows[0]:null;
+            const actual=id?(await c.query(`SELECT imagen,stock,presentacion,stock_minimo,
+                to_jsonb(m) ? 'unidades_por_caja' AS permite_cantidad
+                FROM medicamentos m WHERE id=$1 FOR UPDATE`,[id])).rows[0]:null;
             if(input.presentacion===null&&actual?.presentacion!==null){
                 throw fallo(400,'PRESENTACION_REQUERIDA','Indica la presentación del medicamento.');
             }
@@ -62,16 +64,20 @@ function createCatalogoRepository(db) {
             const cambiarImagen=Object.hasOwn(input,'imagen')||Object.hasOwn(input,'foto');
             const imagen=Object.hasOwn(input,'foto') ? await fotos.guardar(c,await fotos.normalizar(input.foto)) : input.imagen??null;
             const minimo=input.stock_minimo??actual?.stock_minimo??0;
-            const unidadesPorCaja=Object.hasOwn(input,'unidades_por_caja')?input.unidades_por_caja:actual?.unidades_por_caja??null;
+            const cambiarCantidad=Object.hasOwn(input,'unidades_por_caja');
+            const unidadesPorCaja=input.unidades_por_caja??null;
             const values=[input.nombre,input.descripcion,input.presentacion,imagen,input.categoria_id,input.precio??null,estado,stock];
             const returning=`RETURNING id,nombre,descripcion,presentacion,imagen,stock,estado,categoria_id,precio,
-                stock_minimo,unidades_por_caja`;
+                stock_minimo,(to_jsonb(m)->>'unidades_por_caja')::int AS unidades_por_caja`;
             let med;
             if(id){
+                if(cambiarCantidad&&!actual?.permite_cantidad)
+                    throw fallo(409,'CANTIDAD_NO_DISPONIBLE','Este catálogo aún no admite guardar unidades por caja.');
                 med=(await c.query(`UPDATE medicamentos m SET nombre=$1,descripcion=$2,presentacion=$3,
                     imagen=CASE WHEN $10 THEN $4 ELSE imagen END,categoria_id=$5,precio=COALESCE($6,precio),
-                    estado=$7,stock=$8,stock_minimo=$11,unidades_por_caja=$12,updated_at=now() WHERE id=$9 ${returning}`,
-                [...values,id,cambiarImagen,minimo,unidadesPorCaja])).rows[0];
+                    estado=$7,stock=$8,stock_minimo=$11,${cambiarCantidad?'unidades_por_caja=$12,':''}
+                    updated_at=now() WHERE id=$9 ${returning}`,
+                [...values,id,cambiarImagen,minimo,...(cambiarCantidad?[unidadesPorCaja]:[])])).rows[0];
                 if(cambiarImagen&&actual?.imagen)await fotos.retirarReemplazada(c,actual.imagen);
                 await c.query('UPDATE farmacia_catalogo_ambitos SET version=version+1 WHERE medicamento_id=$1',[id]);
             }else{

@@ -14,6 +14,9 @@ const catalogoSelect = { ...baseSelect, descripcion: true, nombre_generico: true
     registro_sanitario: true, estado_registro_invima: true, catalogo_verificado: true };
 const detailSelect = { ...catalogoSelect, categoria_id: true, unidades_por_caja: true, cum: true, ium: true, titular_registro: true,
     modalidad_comercializacion: true, created_at: true, updated_at: true };
+const editColumns = Object.keys(detailSelect)
+    .filter(column => !['categoria', 'unidades_por_caja'].includes(column))
+    .map(column => column === 'estado' ? 'm.estado::text AS estado' : `m.${column}`).join(', ');
 
 function whereFor({ buscar, disponibilidad, formula }) {
     const conditions = [];
@@ -72,6 +75,14 @@ async function reservasGlobales(tx, ids) {
     return new Map(rows.map(row => [row.medicamento_id, Number(row.reservado)]));
 }
 async function detalle(id,catalogo=false){
+    if (catalogo) {
+        const [medicamento] = await prisma.$queryRawUnsafe(`
+            SELECT ${editColumns}, (to_jsonb(m)->>'unidades_por_caja')::int AS unidades_por_caja,
+                json_build_object('nombre', c.nombre) AS categoria
+            FROM medicamentos m JOIN categorias c ON c.id=m.categoria_id WHERE m.id=$1
+        `, id);
+        return medicamento;
+    }
     return prisma.medicamento.findUnique({ where:{id},select:detailSelect });
 }
 async function exportar(options) {
