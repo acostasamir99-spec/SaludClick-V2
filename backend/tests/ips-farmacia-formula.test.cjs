@@ -44,7 +44,11 @@ test('el trámite aceptado conserva su autorización y llega al historial con un
             CREATE TABLE ips_entidades(id text PRIMARY KEY, activa bool);
             CREATE TABLE ips_accesos(usuario_id int, ips_id text, activo bool, clinico bool);
             CREATE TABLE ips_eps(ips_id text, eps_id text, activa bool);
-            CREATE TABLE afiliado_cuentas_origen(usuario_id int, eps_id text, afiliado_id text, verificado_at timestamptz);
+            CREATE TABLE afiliado_cuentas_origen(usuario_id int PRIMARY KEY, eps_id text, afiliado_id text UNIQUE,
+                verificado_at timestamptz DEFAULT now(), verificado_por int);
+            CREATE TABLE administrative_audit(id serial PRIMARY KEY, actor_id int, accion text,
+                entidad text, resultado text, registro_id text);
+            CREATE TABLE farmacia_autorizacion_eventos(id serial PRIMARY KEY, actor_id int, farmacia_id int, tipo text, detalle jsonb);
             CREATE TABLE farmacia_personal_dispensacion(usuario_id int, farmacia_id int, activo bool, perfil text);
             CREATE TABLE medicamentos(id int PRIMARY KEY, nombre text, descripcion text, presentacion text, requiere_formula bool,
                 estado text, precio numeric, stock int, unidades_por_caja int);
@@ -74,6 +78,8 @@ test('el trámite aceptado conserva su autorización y llega al historial con un
                 visita_iniciada,ips_id,autorizacion_nombre) VALUES (25,'AUTORIZADA',3,4,now()+interval '1 hour',false,'ips-test','autorizacion.pdf');
             INSERT INTO farmacia_asignaciones VALUES (25,3,true,1,1);
             INSERT INTO farmacia_rutas_eps VALUES ('eps-test',3,1,true);
+            INSERT INTO administrative_audit(actor_id,accion,entidad,resultado,registro_id)
+                VALUES (1,'USUARIO_CREADO','USUARIO','EXITO','8');
             INSERT INTO dispensacion_eventos(solicitud_id,accion) VALUES (25,'ACEPTAR_AUTORIZACION');
             INSERT INTO medicamentos VALUES (7,'Medicamento',NULL,'Caja',true,'DISPONIBLE',1,30,6);
         `);
@@ -89,8 +95,14 @@ test('el trámite aceptado conserva su autorización y llega al historial con un
                 remove: async name => files.delete(name)
             }],
             ['repositories/afiliados-origen.repository', {
-                leer: async () => ({ afiliados: [{ id:'afiliado-test', eps_id:'eps-test', documento:'10002', tipo_documento:'CC', estado:'activo' }] }),
-                leerAutorizados: async () => ({ total:1, pacientes:[{ identificador:'afiliado-test', documento:'10002', tipo_documento:'CC' }] })
+                leer: async () => ({ afiliados: [
+                    { id:'afiliado-test', eps_id:'eps-test', documento:'10002', tipo_documento:'CC', estado:'activo' },
+                    { id:'afiliado-sin-vinculo', eps_id:'eps-test', documento:'10008', tipo_documento:'CC', estado:'activo' }
+                ] }),
+                leerAutorizados: async () => ({ total:2, pacientes:[
+                    { identificador:'afiliado-test', documento:'10002', tipo_documento:'CC' },
+                    { identificador:'afiliado-sin-vinculo', documento:'10008', tipo_documento:'CC' }
+                ] })
             }],
             ['repositories/formula.repository', { crear: async (file, connection) => {
                 const { rows } = await connection.query(`INSERT INTO formulas_medicas
@@ -214,6 +226,15 @@ test('el trámite aceptado conserva su autorización y llega al historial con un
             assert.equal(record.comprobante.id,result.comprobante_id);
             assert.deepEqual(Buffer.from((await service.comprobantesPedido(user,id,result.comprobante_id)).contenido),photo);
         }
+        const repairKey = randomUUID();
+        const submitWithoutLink = () => orders.crearSolicitudFormula(8,repairKey,'reparacion','formula.pdf',document,null);
+        const repaired = await submitWithoutLink();
+        assert.equal((await submitWithoutLink()).replayed,true);
+        assert.deepEqual((await db.query('SELECT farmacia_id FROM farmacia_asignaciones WHERE solicitud_id=$1',[repaired.solicitudId])).rows,
+            [{farmacia_id:3}]);
+        assert.deepEqual((await db.query('SELECT afiliado_id FROM afiliado_cuentas_origen WHERE usuario_id=8')).rows,
+            [{afiliado_id:'afiliado-sin-vinculo'}]);
+        assert.equal((await db.query("SELECT id FROM farmacia_autorizacion_eventos WHERE tipo='IDENTIDAD_VERIFICADA'")).rows.length,1);
     } finally {
         if (server) await new Promise(resolve=>server.close(resolve));
         await db.close();

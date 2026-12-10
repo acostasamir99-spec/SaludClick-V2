@@ -4,7 +4,7 @@ async function linkPatients(db, actor, userId, source) {
     const eligible = (await db.$queryRawUnsafe(`
         SELECT u.id, u.cedula, u.tipo_documento FROM usuarios u
         WHERE u.rol_id=2 AND u.cedula IS NOT NULL
-          AND (u.id=$1 OR ($1::int IS NULL AND u.estado='ACTIVO'))
+          AND u.id=$1
           AND NOT EXISTS (SELECT 1 FROM afiliado_cuentas_origen a WHERE a.usuario_id=u.id)
     `, userId)).filter(u => clave(u.tipo_documento, u.cedula));
     if (!eligible.length) return 0;
@@ -49,4 +49,19 @@ async function linkPatients(db, actor, userId, source) {
     return linked.length;
 }
 
-module.exports = { linkPatients };
+async function repairPatientLink(connection, userId) {
+    const { rows: [alta] } = await connection.query(`
+        SELECT audit.actor_id FROM administrative_audit audit
+        JOIN usuarios admin ON admin.id=audit.actor_id AND admin.rol_id=1 AND admin.estado='ACTIVO'
+        WHERE audit.accion='USUARIO_CREADO' AND audit.entidad='USUARIO' AND audit.resultado='EXITO'
+          AND audit.registro_id=$1::int::text
+          AND NOT EXISTS (SELECT 1 FROM afiliado_cuentas_origen WHERE usuario_id=$1)
+        ORDER BY audit.id DESC LIMIT 1 FOR SHARE OF admin
+    `, [userId]);
+    if (!alta) return;
+    await linkPatients({
+        $queryRawUnsafe: async (sql, ...params) => (await connection.query(sql, params)).rows
+    }, alta.actor_id, userId);
+}
+
+module.exports = { linkPatients, repairPatientLink };

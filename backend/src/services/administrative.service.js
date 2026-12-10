@@ -15,7 +15,7 @@ function createService(repo, { invite = correo => require('./auth.service').soli
         const data = v.altaCuenta(fields, {permitirAdmin:true});
         const usuario = await repo.createUser(actor, {
             ...data, estado: 'ACTIVO', password: await hashPassword(password)
-        }, {linkPatient: data.rol_id === 2});
+        });
         return { usuario };
     }
     async function updateUser(actor,id,input) {

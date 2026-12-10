@@ -50,7 +50,8 @@ test('Administración asigna credenciales bcrypt para los cinco roles y conserva
     for (const [name,exports] of [
         ['config/database',{query}],
         ['repositories/afiliados-origen.repository',{ leer:async()=>({afiliados:[
-            {id:'afiliado-test',eps_id:'eps-test',tipo_documento:'CC',documento:'10002',estado:'activo'}
+            {id:'afiliado-test',eps_id:'eps-test',tipo_documento:'CC',documento:'10002',estado:'activo'},
+            {id:'afiliado-inactivo',eps_id:'eps-test',tipo_documento:'CC',documento:'10007',estado:'activo'}
         ]}) }]
     ]) {
         const filename=require.resolve('../src/'+name);
@@ -118,6 +119,11 @@ test('Administración asigna credenciales bcrypt para los cinco roles y conserva
     }
     assert.equal(mailCalls,0);
     assert.equal((await query('SELECT afiliado_id FROM afiliado_cuentas_origen')).rows[0].afiliado_id,'afiliado-test');
+    const inactive = await repo.createUser(1,{nombre:'Paciente',apellido:'Pendiente',correo:'pendiente@example.test',
+        rol_id:2,estado:'INACTIVO',password:'!ACTIVACION_PENDIENTE',cedula:'10007',tipo_documento:'CC'});
+    assert.equal(inactive.estado,'INACTIVO');
+    assert.deepEqual((await query('SELECT afiliado_id FROM afiliado_cuentas_origen WHERE usuario_id=$1',[inactive.id])).rows,
+        [{afiliado_id:'afiliado-inactivo'}]);
     assert.equal(await gate(courier.token),403);
     await query("INSERT INTO farmacia_personal_dispensacion VALUES ($1,3,true,'DOMICILIARIO')",[courier.usuario.id]);
     assert.equal(await gate(courier.token),200);

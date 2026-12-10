@@ -58,14 +58,11 @@ function createRepository(prisma) {
         await duplicate(db,data);
         const [u]=await q(db,`INSERT INTO usuarios(nombre,apellido,correo,cedula,rol_id,estado,password,tipo_documento,alta_diferenciada) VALUES($1,$2,$3,$4,$5,$6::"EstadoUsuario",$7,$8,true) RETURNING ${userFields}`,data.nombre,data.apellido,data.correo,data.cedula,data.rol_id,data.estado,data.password,data.tipo_documento);
         await audit(db,actor,'USUARIO_CREADO','USUARIO',u.id,Object.keys(data).filter(k=>k!=='password'));
+        if(data.rol_id===2) await require('./administrative-patient-link.repository').linkPatients(db,actor,u.id);
         await notify(db,null,'CUENTA','Se creó una cuenta administrativa',null,actor);
         return u;
     }
-    const createUser=(actor,data,{linkPatient=false}={})=>tx(async db=>{
-        const user=await createUserInTransaction(db,actor,data);
-        if(linkPatient) await require('./administrative-patient-link.repository').linkPatients(db,actor,user.id);
-        return user;
-    });
+    const createUser=(actor,data)=>tx(db=>createUserInTransaction(db,actor,data));
     const updateUser=(actor,id,data)=>tx(async db=>{
         await q(db,'SELECT pg_advisory_xact_lock(72411012)::text AS locked');
         const [old]=await q(db,`SELECT ${userFields}, alta_diferenciada, correo_verificado_at, password = '!ACTIVACION_PENDIENTE' AS invitacion_pendiente FROM usuarios WHERE id=$1 FOR UPDATE`,id);

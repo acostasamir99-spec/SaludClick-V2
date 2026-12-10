@@ -23,6 +23,9 @@ async function crearSolicitudFormula(usuarioId, key, hash, nombre, pdf, solicitu
         const { rows: [patient] } = await db.query(
             "SELECT id FROM usuarios WHERE id=$1 AND rol_id=2 AND estado='ACTIVO' FOR SHARE", [usuarioId]);
         if (!patient) throw Object.assign(new Error('La cuenta del paciente no está vigente.'), { status: 403 });
+        if (solicitudId == null) {
+            await require('./administrative-patient-link.repository').repairPatientLink(db, usuarioId);
+        }
         const farmacia = require('./farmacia-operacion.repository').createRepository();
         let created, asignacion;
         const autorizaciones = require('./ips-autorizaciones-afiliado.repository');
