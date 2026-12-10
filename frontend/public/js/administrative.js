@@ -59,11 +59,37 @@ async function dashboard(){
 }
 function recordDialog(title,html){
     $('recordDialog')?.remove();const dialog=document.createElement('dialog');dialog.id='recordDialog';dialog.setAttribute('aria-labelledby','recordDialogTitle');
-    dialog.innerHTML=`<h2 id="recordDialogTitle">${esc(title)}</h2>${html}<button type="button" id="closeRecord">Cerrar</button>`;document.body.append(dialog);$('closeRecord').addEventListener('click',()=>dialog.close());dialog.showModal();return dialog;
+    dialog.innerHTML=`
+        <header class="ad-record-header">
+            <h2 id="recordDialogTitle"><i class="fa-solid fa-id-card" aria-hidden="true"></i> ${esc(title)}</h2>
+            <button type="button" class="ad-record-dismiss" aria-label="Cerrar detalle"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+        </header>
+        <div class="ad-record-content">${html}</div>
+        <footer class="ad-record-footer"><button type="button" id="closeRecord" autofocus>Cerrar</button></footer>`;
+    document.body.append(dialog);
+    dialog.querySelectorAll('.ad-record-dismiss, #closeRecord').forEach(button=>button.addEventListener('click',()=>dialog.close()));
+    dialog.showModal();
+    return dialog;
 }
 async function userDetail(key){
     const {registro:u}=await api('/usuarios/directorio/'+encodeURIComponent(key));
-    recordDialog('Detalle del registro',`<dl>${[['Nombre',`${u.nombre} ${u.apellido}`],['Correo',u.correo],['Documento',u.cedula],['Tipo de documento',u.tipo_documento],['Origen',textoIps(u.origen)],['Rol / tipo',u.id===null?'Afiliado IPS sin cuenta de acceso':role(u.rol_id)],['Estado de cuenta',u.estado_cuenta],['Registro de cuenta',u.created_at?date(u.created_at):'No disponible en origen']].map(([label,value])=>`<dt>${label}</dt><dd>${esc(value||'Sin registrar')}</dd>`).join('')}</dl>${u.afiliados_eps.length?`<h3>Datos originales IPS · solo lectura</h3>${table(['Identificador','Nombre y apellidos','Documento','Correo','Estado original'],u.afiliados_eps.map(a=>`<tr><td>${esc(a.id)}</td><td>${esc(a.nombres)} ${esc(a.apellidos)}</td><td>${esc(a.tipo_documento)} ${esc(a.documento)}</td><td>${esc(a.correo)}</td><td>${esc(a.estado)}</td></tr>`).join(''))}`:''}${u.revision_identidad?'<p role="status">Hay una posible coincidencia de documento que requiere revisión. Los registros se conservan por separado.</p>':''}`);
+    const statusTone=u.estado_cuenta==='ACTIVO'?'active':'neutral';
+    const fields=[
+        ['Nombre',`${u.nombre} ${u.apellido}`,'fa-user'],
+        ['Correo',u.correo,'fa-envelope'],
+        ['Documento',u.cedula,'fa-fingerprint'],
+        ['Tipo de documento',u.tipo_documento,'fa-address-card','document'],
+        ['Origen',textoIps(u.origen),'fa-building','origin'],
+        ['Rol / tipo',u.id===null?'Afiliado IPS sin cuenta de acceso':role(u.rol_id),'fa-user-tag','role'],
+        ['Estado de cuenta',u.estado_cuenta,'fa-circle-check',statusTone],
+        ['Registro de cuenta',u.created_at?date(u.created_at):'No disponible en origen','fa-calendar-days']
+    ];
+    const rows=fields.map(([label,value,icon,tone])=>`
+        <div class="ad-record-row">
+            <dt><i class="fa-solid ${icon}" aria-hidden="true"></i> ${label}</dt>
+            <dd>${tone?`<span class="ad-record-badge" data-tone="${tone}">${esc(value||'Sin registrar')}</span>`:esc(value||'Sin registrar')}</dd>
+        </div>`).join('');
+    recordDialog('Detalle del registro',`<dl class="ad-record-fields">${rows}</dl>${u.afiliados_eps.length?`<h3>Datos originales IPS · solo lectura</h3>${table(['Identificador','Nombre y apellidos','Documento','Correo','Estado original'],u.afiliados_eps.map(a=>`<tr><td>${esc(a.id)}</td><td>${esc(a.nombres)} ${esc(a.apellidos)}</td><td>${esc(a.tipo_documento)} ${esc(a.documento)}</td><td>${esc(a.correo)}</td><td>${esc(a.estado)}</td></tr>`).join(''))}`:''}${u.revision_identidad?'<p role="status">Hay una posible coincidencia de documento que requiere revisión. Los registros se conservan por separado.</p>':''}`);
 }
 function directoryToolbar(available){
     const select=(name,label,options)=>`<label>${label}<select name="${name}"><option value="">Todos</option>${options.map(([key,value])=>`<option value="${esc(key)}" ${String(filters[name]||'')===String(key)?'selected':''}>${esc(value)}</option>`).join('')}</select></label>`;
