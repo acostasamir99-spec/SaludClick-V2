@@ -170,13 +170,15 @@ test('el trámite aceptado conserva su autorización y llega al historial con un
         });
         await assert.rejects(pharmacy.guardarItemsFormula(6,id,items), {status:403});
         assert.equal((await pharmacy.guardarItemsFormula(3,id,items)).estado,'ASIGNADA');
-        assert.equal((await db.query('SELECT cantidad FROM detalle_solicitud')).rows[0].cantidad,12);
+        assert.equal((await db.query('SELECT cantidad FROM detalle_solicitud')).rows[0].cantidad,2);
+        assert.deepEqual((await db.query("SELECT entrada->'items' AS items FROM dispensacion_eventos WHERE accion='GUARDAR_MEDICAMENTOS'")).rows[0].items,
+            [{medicamentoId:7,cantidad:2,formato:'caja'}]);
         const stock = async () => (await db.query('SELECT stock FROM medicamentos WHERE id=7')).rows[0].stock;
         assert.equal(await stock(),30);
         const preparation = randomUUID();
         for (const key of [preparation,preparation,randomUUID()]) {
-            assert.equal((await step(actor(3,3),'PREPARAR',{cantidades:{7:12}},key)).estado,'PREPARADA');
-            assert.equal(await stock(),18);
+            assert.equal((await step(actor(3,3),'PREPARAR',{cantidades:{7:2}},key)).estado,'PREPARADA');
+            assert.equal(await stock(),28);
         }
         const assigned = await step(actor(3,3),'ASIGNAR_VISITA',{domiciliario_id:5,direccion:'Calle de prueba 25'});
         assert.equal(assigned.estado,'EN_REPARTO');
@@ -194,7 +196,7 @@ test('el trámite aceptado conserva su autorización y llega al historial con un
         const result = await step(actor(5,5),'RESULTADO_VISITA',delivery,key);
         assert.equal(result.estado,'ENTREGADA');
         assert.deepEqual(await step(actor(5,5),'RESULTADO_VISITA',delivery,key),result);
-        assert.equal(await stock(),18);
+        assert.equal(await stock(),28);
         assert.equal((await patientOrder()).estado_dispensacion,'ENTREGADA');
         const { pedidoEtiqueta } = await import('../../frontend/public/js/paciente-pedidos.js');
         assert.deepEqual([
@@ -206,7 +208,7 @@ test('el trámite aceptado conserva su autorización y llega al historial con un
         for (const user of [actor(3,3),actor(4,4)]) {
             const record = (await service.historialEntregas(user,{})).entregas[0];
             assert.equal(record.solicitud_id,id);
-            assert.deepEqual(record.medicamentos,[{nombre:'Medicamento',cantidad:12}]);
+            assert.deepEqual(record.medicamentos,[{nombre:'Medicamento',cantidad:2}]);
             assert.deepEqual(Buffer.from((await service.documentoHistorial(user,id,key,'autorizacion')).contenido),document);
             assert.deepEqual((await service.documentoHistorial(user,id,key,'formula',received.formulas[0].id,true)).contenido,document);
             assert.equal(record.comprobante.id,result.comprobante_id);

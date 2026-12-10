@@ -6,19 +6,20 @@ function createSessionAuthority(query) {
         const role = claims.rol_id ?? claims.rol;
         if (!Number.isSafeInteger(claims.sv) || claims.sv < 1) return null;
         const { rows } = await query(
-            `SELECT 1 FROM usuarios u
-             WHERE u.id = $1 AND u.estado = 'ACTIVO' AND u.rol_id = $2
-               AND u.session_version = $3
-               AND ($2 <> 4 OR EXISTS (
+            `SELECT ($2 <> 4 OR EXISTS (
                    SELECT 1 FROM ips_accesos a JOIN ips_entidades i ON i.id = a.ips_id
                    WHERE a.usuario_id = u.id AND a.activo AND i.activa
                ) OR EXISTS (
                    SELECT 1 FROM eps_accesos a JOIN eps_entidades e ON e.id = a.eps_id
                    WHERE a.usuario_id = u.id AND a.activo AND e.activa
-               ))`,
+               )) AS habilitada
+             FROM usuarios u
+             WHERE u.id = $1 AND u.estado = 'ACTIVO' AND u.rol_id = $2
+               AND u.session_version = $3`,
             [claims.id, role, claims.sv]
         );
         if (rows.length !== 1) return null;
+        if (!rows[0].habilitada) return { claims, habilitada:false };
         if (role === 5) {
             const membership = await query(
                 `SELECT 1 FROM farmacia_personal_dispensacion p JOIN usuarios f ON f.id = p.farmacia_id
@@ -26,7 +27,7 @@ function createSessionAuthority(query) {
                  WHERE p.usuario_id=$1 AND p.activo AND p.perfil='DOMICILIARIO'
                    AND f.rol_id=3 AND f.estado='ACTIVO'`, [claims.id]
             );
-            if (membership.rows.length !== 1) return null;
+            if (membership.rows.length !== 1) return { claims, habilitada:false };
         }
         if (role === 3) {
             const membership = await query(
@@ -37,13 +38,16 @@ function createSessionAuthority(query) {
                       AND f.rol_id=3 AND f.estado='ACTIVO'
                 ))`, [claims.id]
             );
-            if (membership.rows.length !== 1) return null;
+            if (membership.rows.length !== 1) return { claims, habilitada:false };
         }
-        return claims;
+        return { claims, habilitada:true };
     }
 
     async function isCurrent(token) {
-        try { return await validate(token); }
+        try {
+            const session = await validate(token);
+            return session?.habilitada ? session.claims : false;
+        }
         catch { return false; }
     }
 
@@ -53,8 +57,10 @@ function createSessionAuthority(query) {
         const token = /^Bearer (\S+)$/.exec(req.headers.authorization || "")?.[1];
         if (!token) return next();
         res.set("Cache-Control", "no-store");
-        const claims = await isCurrent(token);
-        if (!claims) return res.status(401).json({ ok: false, mensaje: "La sesión no está vigente. Inicia sesión nuevamente." });
+        const session = await validate(token).catch(() => null);
+        if (!session) return res.status(401).json({ ok: false, mensaje: "La sesión no está vigente. Inicia sesión nuevamente." });
+        const { claims, habilitada } = session;
+        if (!habilitada) return res.status(403).json({ ok: false, mensaje: "La cuenta inició sesión. Falta habilitar su acceso operativo." });
         if ((claims.rol_id ?? claims.rol) === 5 && !/^\/dispensacion(?:\/|$)/i.test(req.path)) {
             return res.status(403).json({ ok: false, mensaje: "Acceso limitado a las entregas asignadas." });
         }

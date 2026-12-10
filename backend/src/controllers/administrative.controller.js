@@ -44,7 +44,6 @@ function createController({repo=getRepository(),emit=()=>{},directory,alta}={}) 
         directoryDetail:wrap(async req=>({registro:await getDirectory().detail(req.params.clave)})),
         userDetail:wrap(async req=>({usuario:await repo.userDetail(v.id(req.params.id))})),
         createUser:wrap(async(req,res)=>{const alta=await service.createUser(actor(req),req.body);res.status(201);return alta;},true),
-        createLocalUser:wrap(async(req,res)=>{const alta=await service.createLocalUser(actor(req),req.body);res.status(201);return alta;},true),
         updateUser:wrap(async req=>({usuario:await service.updateUser(actor(req),req.params.id,req.body)}),true),
         administrators:wrap(async()=>({administradores:await repo.administrators()})),
         cases:wrap(async req=>await repo.cases(actor(req),staff(req),v.filters(req.query))),

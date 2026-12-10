@@ -4,27 +4,26 @@ const reportTypes=['usuarios','pacientes','estados','clientes','roles','solicitu
 const categories=['ACCESO','CUENTA','DATOS_PERSONALES','SOPORTE','OTRA_ADMINISTRATIVA'];
 function createService(repo, { invite = correo => require('./auth.service').solicitarRecuperacion(correo),
     validateActivation = () => require('../config/activation-url').validarUrlActivacion() } = {}) {
-    async function createUser(actor, input) {
-        const data = v.altaCuenta(input);
-        validateActivation();
-        const usuario = await repo.createUser(actor, data, {linkPatient: data.rol_id === 2});
-        let invitacion = 'ACEPTADA';
-        try { await invite(usuario.correo); }
-        catch { invitacion = 'PENDIENTE'; }
-        return { usuario, invitacion };
-    }
-    async function createLocalUser(actor, input) {
-        const { password, ...fields } = input ?? {};
-        const data = v.altaCuenta(fields);
+    async function hashPassword(password) {
         if (typeof password !== 'string' || password.length < 12 || Buffer.byteLength(password) > 72) {
             v.fail('La contraseña debe tener al menos 12 caracteres y máximo 72 bytes.');
         }
+        return bcrypt.hash(password, 12);
+    }
+    async function createUser(actor, input) {
+        const { password, ...fields } = input ?? {};
+        const data = v.altaCuenta(fields, {permitirAdmin:true});
         const usuario = await repo.createUser(actor, {
-            ...data, estado: 'ACTIVO', password: await bcrypt.hash(password, 12)
+            ...data, estado: 'ACTIVO', password: await hashPassword(password)
         }, {linkPatient: data.rol_id === 2});
         return { usuario };
     }
-    const updateUser=(actor,id,input)=>repo.updateUser(actor,v.id(id),v.account(input));
+    async function updateUser(actor,id,input) {
+        const {password,...fields}=input ?? {};
+        const data=Object.keys(fields).length || password===undefined ? v.account(fields) : {};
+        if(password!==undefined) data.password=await hashPassword(password);
+        return repo.updateUser(actor,v.id(id),data);
+    }
     function caseInput(input={}) {
         if(!['SOLICITUD','CONVERSACION'].includes(input.tipo)||!categories.includes(input.categoria)) v.fail('Selecciona una atención y categoría administrativas.');
         return {tipo:input.tipo,categoria:input.categoria,asunto:v.text(input.asunto,'Asunto',160),contenido:v.text(input.contenido,'Mensaje',2000)};
@@ -59,7 +58,7 @@ function createService(repo, { invite = correo => require('./auth.service').soli
         try {await invite(correo);return {...result,invitacion:'ACEPTADA'};}
         catch {return {...result,invitacion:'PENDIENTE'};}
     }
-    return {createUser,createLocalUser,updateUser,caseInput,updateCase,reviewIdentity,setting,password,
+    return {createUser,updateUser,caseInput,updateCase,reviewIdentity,setting,password,
         report:(type,query)=>{if(!reportTypes.includes(type)) v.fail('Informe no disponible.',404);return repo.report(type,v.filters(query));},
         profile:input=>({nombre:v.text(input.nombre,'Nombre',100),apellido:v.text(input.apellido,'Apellido',100),telefono:v.text(input.telefono,'Teléfono',20,false),ciudad:v.text(input.ciudad,'Ciudad',100,false)}),
         preferences:input=>{if(typeof input.notificaciones!=='boolean'||typeof input.compacto!=='boolean')v.fail('Preferencias inválidas.');return {notificaciones:input.notificaciones,compacto:input.compacto};}

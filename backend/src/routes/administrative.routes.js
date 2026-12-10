@@ -36,8 +36,7 @@ function createRouter({controller,guards=roles,emit}={}) {
     router.get('/usuarios',...guards(1),handle('users'));
     router.get('/usuarios/directorio/:clave',...guards(1),handle('directoryDetail'));
     router.get('/usuarios/:id',...guards(1),handle('userDetail'));
-    const local = process.env.NODE_ENV === 'development' && process.env.RENDER !== 'true';
-    router.post('/usuarios',...guards(1),handle(local ? 'createLocalUser' : 'createUser'));
+    router.post('/usuarios',...guards(1),handle('createUser'));
     router.patch('/usuarios/:id',...guards(1),handle('updateUser'));
     router.get('/responsables',...guards(1),handle('administrators'));
     router.get('/auditoria',...guards(1),handle('audit'));

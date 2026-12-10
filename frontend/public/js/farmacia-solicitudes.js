@@ -378,24 +378,18 @@ export function initFarmaciaSolicitudes({ root = document, request = apiFetch, i
                 const line = node('li', '');
                 const label = node('label', item.nombre + ' ');
                 const quantity = node('input', ''); quantity.type = 'number'; quantity.min = '1'; quantity.value = item.cantidad;
+                quantity.max = String(Math.min(99,item.stockDisponible ?? 99));
                 quantity.addEventListener('input', () => { item.cantidad = quantity.valueAsNumber; keepDraft(); });
                 label.append(quantity);
                 const formato = node('select', '');
                 formato.setAttribute('aria-label', 'Presentación para ' + item.nombre);
                 for (const [value, text] of [['unidad', 'Unidad'], ['caja', 'Caja']]) {
                     const option = node('option', text); option.value = value;
-                    option.disabled = value === 'caja' && !item.unidadesPorCaja;
                     formato.append(option);
                 }
                 formato.value = item.formato ?? 'unidad';
-                const updateMaximum = () => {
-                    const factor = formato.value === 'caja' ? item.unidadesPorCaja : 1;
-                    quantity.max = String(Math.min(99, Math.floor((item.stockDisponible ?? 99) / factor)));
-                };
-                updateMaximum();
                 formato.addEventListener('change', () => {
                     item.formato = formato.value;
-                    updateMaximum();
                     keepDraft();
                 });
                 const remove = node('button', 'Quitar'); remove.type = 'button';
@@ -412,13 +406,7 @@ export function initFarmaciaSolicitudes({ root = document, request = apiFetch, i
             for (const med of medicamentos) {
                 const id = Number(med.id);
                 const stockDisponible = med.estado === 'DISPONIBLE' ? Number(med.stock) || 0 : 0;
-                const unidadesPorCaja = Number.isSafeInteger(med.unidades_por_caja) && med.unidades_por_caja > 0
-                    ? med.unidades_por_caja : null;
-                if (chosen.has(id)) {
-                    const item = chosen.get(id);
-                    Object.assign(item, {stockDisponible, unidadesPorCaja});
-                    if (!unidadesPorCaja) item.formato = 'unidad';
-                }
+                if (chosen.has(id)) chosen.get(id).stockDisponible = stockDisponible;
                 const row = node('div', '');
                 row.append(node('span', [med.nombre, med.presentacion, stockDisponible > 0 ? `${stockDisponible} disponibles` : 'Sin existencias'].filter(Boolean).join(' · ') + ' '));
                 const add = node('button', 'Agregar'); add.type = 'button';
@@ -431,7 +419,7 @@ export function initFarmaciaSolicitudes({ root = document, request = apiFetch, i
                         feedback.textContent = 'El pedido admite hasta 50 medicamentos.';
                         return;
                     }
-                    chosen.set(id, {nombre:med.nombre,cantidad:1,stockDisponible,unidadesPorCaja});
+                    chosen.set(id, {nombre:med.nombre,cantidad:1,stockDisponible});
                     keepDraft();
                     render();
                 });

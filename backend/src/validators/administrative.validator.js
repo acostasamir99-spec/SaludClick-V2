@@ -21,7 +21,7 @@ function account(input, creating=false) {
         if(creating || Object.hasOwn(input,key)) result[key]=text(input[key],key,max,['nombre','apellido','correo','cedula'].includes(key));
     }
     if(result.correo!==undefined) { result.correo=result.correo.toLowerCase(); if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/u.test(result.correo)) fail('Correo inválido.'); }
-    if(creating || Object.hasOwn(input,'rol_id')) { result.rol_id=Number(input.rol_id); if(![2,3,4].includes(result.rol_id)) fail('Solo puedes asignar los roles cliente, farmacia o EPS.',403); }
+    if(creating || Object.hasOwn(input,'rol_id')) { result.rol_id=Number(input.rol_id); if(![2,3,4,5].includes(result.rol_id)) fail('Rol de cuenta no permitido.',403); }
     if(creating || Object.hasOwn(input,'estado')) { result.estado=input.estado ?? 'ACTIVO'; if(!['ACTIVO','INACTIVO'].includes(result.estado)) fail('Estado de cuenta inválido.'); }
     if(creating) { if(typeof input.password!=='string'||input.password.length<12||Buffer.byteLength(input.password)>72) fail('La contraseña debe tener al menos 12 caracteres y máximo 72 bytes.'); result.password=input.password; }
     if(!Object.keys(result).length) fail('No hay cambios para guardar.');
@@ -29,9 +29,9 @@ function account(input, creating=false) {
 }
 const rolesAlta = new Map([['PACIENTE', 2], ['FARMACIA', 3], ['IPS', 4], ['DOMICILIARIO', 5]]);
 
-function altaCuenta(input) {
+function altaCuenta(input, {permitirAdmin=false} = {}) {
     if (!input || typeof input !== 'object' || Array.isArray(input)) fail('Cuenta inválida.');
-    const rol_id = rolesAlta.get(input.tipo_alta);
+    const rol_id = permitirAdmin && input.tipo_alta==='ADMINISTRADOR' ? 1 : rolesAlta.get(input.tipo_alta);
     if (!rol_id) fail('Selecciona un tipo de alta válido.');
     const paciente = rol_id === 2;
     const campos = ['tipo_alta', 'nombre', 'apellido', 'correo', ...(paciente ? ['cedula', 'tipo_documento'] : [])];

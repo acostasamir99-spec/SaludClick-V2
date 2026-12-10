@@ -72,17 +72,25 @@ function createRepository(prisma) {
         if(!old) throw Object.assign(new Error('Cuenta no encontrada.'),{status:404,public:true});
         if(old.rol_id===1 || id===actor) throw Object.assign(new Error('Las cuentas administrativas no se modifican desde la gestión de clientes. Usa tu perfil para tus datos.'),{status:403,public:true});
         const next={...old,...data};
-        if (old.alta_diferenciada && (next.rol_id !== old.rol_id || next.correo !== old.correo)) {
+        if (old.alta_diferenciada && (next.rol_id !== old.rol_id || next.correo?.toLowerCase() !== old.correo?.toLowerCase())) {
             throw Object.assign(new Error('El rol y el correo del alta requieren un proceso de verificación separado.'),{status:403,public:true});
         }
-        if (next.estado === 'ACTIVO' && old.estado !== 'ACTIVO' &&
+        const accesoAsignado = data.password && (old.invitacion_pendiente || old.rol_id===5);
+        if (next.estado === 'ACTIVO' && old.estado !== 'ACTIVO' && !accesoAsignado &&
             (old.invitacion_pendiente || (old.alta_diferenciada && (old.rol_id !== 2 || !old.correo_verificado_at)))) {
             throw Object.assign(new Error('La cuenta requiere verificación o habilitación operativa.'),{status:403,public:true});
         }
         await duplicate(db,next,id);
-        const [u]=await q(db,`UPDATE usuarios SET nombre=$1,apellido=$2,correo=$3,cedula=$4,telefono=$5,ciudad=$6,rol_id=$7,estado=$8::"EstadoUsuario",updated_at=now() WHERE id=$9 RETURNING ${userFields}`,next.nombre,next.apellido,next.correo,next.cedula,next.telefono,next.ciudad,next.rol_id,next.estado,id);
+        const [u]=await q(db,`UPDATE usuarios SET nombre=$1,apellido=$2,correo=$3,cedula=$4,telefono=$5,ciudad=$6,
+            rol_id=$7,estado=$8::"EstadoUsuario",password=COALESCE($10,password),
+            session_version=session_version+CASE WHEN $10::text IS NOT NULL THEN 1 ELSE 0 END,updated_at=now()
+            WHERE id=$9 RETURNING ${userFields}`,next.nombre,next.apellido,next.correo,next.cedula,next.telefono,next.ciudad,next.rol_id,next.estado,id,data.password??null);
+        if(data.password) await q(db,`UPDATE tokens_recuperacion SET expira_en=clock_timestamp() AT TIME ZONE 'UTC'
+            WHERE usuario_id=$1 AND expira_en>clock_timestamp() AT TIME ZONE 'UTC' RETURNING id`,id);
+        if(data.password && old.invitacion_pendiente && next.rol_id===2 && next.estado==='ACTIVO')
+            await require('./administrative-patient-link.repository').linkPatients(db,actor,id);
         if(next.rol_id!==old.rol_id || next.estado!==old.estado) await q(db,`INSERT INTO administrative_preferences(usuario_id,sesiones_revocadas_at) VALUES($1,now()) ON CONFLICT(usuario_id) DO UPDATE SET sesiones_revocadas_at=now() RETURNING usuario_id`,id);
-        await audit(db,actor,'USUARIO_ACTUALIZADO','USUARIO',id,Object.keys(data));
+        await audit(db,actor,'USUARIO_ACTUALIZADO','USUARIO',id,Object.keys(data).map(key=>key==='password'?'credencial':key));
         await notify(db,null,'CUENTA','Se actualizó una cuenta',null,actor);
         return u;
     });

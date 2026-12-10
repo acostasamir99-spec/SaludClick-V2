@@ -51,10 +51,10 @@ const register = async (usuario) => {
 
 const login = async (correo) => {
     const { rows } = await pool.query(
-        "SELECT * FROM usuarios WHERE correo = $1",
+        "SELECT * FROM usuarios WHERE lower(correo) = $1 LIMIT 2",
         [correo]
     );
-    return rows[0];
+    return rows.length === 1 ? rows[0] : undefined;
 };
 
 async function transaccionRecuperacion(usuarioId, operacion) {
