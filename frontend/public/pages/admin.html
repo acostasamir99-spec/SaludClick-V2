@@ -1,0 +1,124 @@
+﻿<!doctype html>
+<html lang="es">
+<head>
+    <script src="/api-config.js"></script>
+    <script src="/js/theme.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Administración · SaludClick</title>
+<link rel="stylesheet" href="/css/administrative.css">
+<link rel="stylesheet" href="/css/administrative-chat.css">
+<link rel="stylesheet" href="/css/panel-menu.css">
+    <link rel="stylesheet" href="/css/theme.css">
+    <link rel="stylesheet" href="/css/workspace.css">
+<link rel="stylesheet" href="/css/role-dashboard.css">
+<link rel="stylesheet" href="/css/admin-dashboard.css">
+<link rel="stylesheet" href="/css/admin-dashboard.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+<body class="ad-workspace role-dashboard">
+<div class="ad-shell" data-panel-menu="administrador">
+<aside class="ad-sidebar" id="adminSidebar" aria-label="Navegación de administración">
+<button class="admin-menu-toggle panel-menu-close" type="button" data-panel-close aria-label="Cerrar men&#250;"><span class="panel-menu-icon" aria-hidden="true"></span></button>
+<a class="ad-brand" href="/pages/admin.html"><i class="fa-solid fa-heart-pulse" aria-hidden="true"></i> SaludClick<small>ADMINISTRACIÓN</small>
+</a>
+<nav id="adminNavigation" aria-label="Administración">
+<a id="dashboard" href="#dashboard" data-section="dashboard">Dashboard</a>
+<a id="usuarios" href="#usuarios" data-section="usuarios">Usuarios</a>
+<a id="solicitudes" href="#solicitudes" data-section="solicitudes">Solicitudes y cuentas</a>
+<a id="notificaciones" href="#notificaciones" data-section="notificaciones">Notificaciones</a>
+<a id="informes" href="#informes" data-section="informes">Informes</a>
+<a id="configuracion" href="#configuracion" data-section="configuracion">Configuración</a>
+</nav>
+<footer>
+<span class="ad-status-dot">
+</span>Atención administrativa<p>Acceso limitado a tus responsabilidades.</p>
+</footer>
+</aside>
+<div class="panel-menu-backdrop" data-panel-backdrop aria-hidden="true"></div>
+<main class="ad-main">
+<header class="ad-topbar">
+<div class="panel-menu-heading">
+<button type="button" class="admin-menu-toggle" id="adminMenu" aria-label="Abrir menú" aria-expanded="false" aria-controls="adminSidebar"><span class="panel-menu-icon" aria-hidden="true"></span></button>
+<span>Centro de administración</span>
+</div>
+<div class="ad-actions">
+<a id="adminNotificationBell" class="ad-bell" href="#notificaciones" aria-label="Notificaciones sin leer">
+<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span id="adminNotificationCount" hidden>0</span>
+</a>
+<span id="adminIdentity">
+</span>
+<button type="button" id="adminLogout">Cerrar sesión</button>
+</div>
+</header>
+<div class="ad-heading">
+<div>
+<span class="ad-eyebrow">SALUDCLICK / ADMINISTRACIÓN</span>
+<h1 id="sectionTitle">Dashboard</h1>
+<p id="sectionDescription">Usuarios, atención y actividad en un solo lugar.</p>
+<a class="ad-button" href="/pages/dispensacion.html">Gestionar dispensación</a>
+</div>
+<button type="button" id="adminRefresh">Actualizar</button>
+</div>
+<p id="adminNotice" class="ad-alert" role="status" aria-live="polite">
+</p>
+<div id="adminView" aria-busy="false">
+</div>
+<section id="caseDetail" class="ad-card" hidden aria-label="Detalle de atención">
+</section>
+<section id="integracionEPS" data-eps-integration class="ad-card"><h2>Integración IPS</h2></section><script type="module" src="/js/eps-integracion.js"></script>
+</main>
+</div>
+<dialog id="userDialog" aria-labelledby="userDialogTitle">
+<h2 id="userDialogTitle">Crear usuario</h2>
+<form id="userForm" class="ad-form">
+<input name="id" type="hidden">
+<label>Nombre<input name="nombre" required maxlength="100" autocomplete="given-name">
+</label>
+<label>Apellido<input name="apellido" required maxlength="100" autocomplete="family-name">
+</label>
+<label>Correo<input name="correo" type="email" required maxlength="150" autocomplete="email">
+</label>
+<label hidden>Contraseña<input name="password" type="password" minlength="12" maxlength="72" autocomplete="new-password" disabled>
+</label>
+<label>Tipo de alta<select name="tipo_alta">
+<option value="PACIENTE">Paciente</option><option value="IPS">Personal IPS</option>
+<option value="FARMACIA">Personal de farmacia</option><option value="DOMICILIARIO">Domiciliario</option>
+</select></label>
+<label>Tipo de documento<select name="tipo_documento">
+<option value="">Selecciona</option><option>CC</option><option>CE</option><option>TI</option><option>RC</option><option>PA</option><option>PEP</option><option>PPT</option><option>NUIP</option><option>MS</option><option>AS</option><option>CD</option><option>SC</option><option>CN</option>
+</select></label>
+<label>Documento<input name="cedula" maxlength="30">
+</label>
+<label>Teléfono<input name="telefono" maxlength="20" autocomplete="tel">
+</label>
+<label>Ciudad<input name="ciudad" maxlength="100" autocomplete="address-level2">
+</label>
+<label>Rol<select name="rol_id">
+<option value="2">Cliente</option>
+<option value="3">Farmacia</option>
+<option value="4">IPS</option>
+</select>
+</label>
+<label>Estado<select name="estado">
+<option>ACTIVO</option>
+<option>INACTIVO</option>
+</select>
+</label>
+<p id="altaCuentaAyuda" class="ad-wide">La invitación verifica el correo. Los perfiles operativos requieren habilitación posterior.</p>
+<p id="userFormNotice" role="status" class="ad-wide">
+</p>
+<div class="ad-actions ad-wide">
+<button type="submit" class="ad-primary">Guardar usuario</button>
+<button type="button" id="cancelUser">Cancelar</button>
+</div>
+</form>
+</dialog>
+<script src="/socket.io/socket.io.js" defer>
+</script>
+<script type="module" src="/js/panel-menu.js"></script>
+<script type="module" src="/js/administrative.js">
+</script>
+</body>
+</html>
+

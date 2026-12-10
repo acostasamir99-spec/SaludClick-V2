@@ -1,0 +1,274 @@
+html[data-theme="light"] {
+    color-scheme: light;
+    --theme-surface: #FFFFFF;
+    --theme-text: #0F172A;
+    --theme-border: #748982;
+    --theme-focus: #006B4F;
+}
+
+html[data-theme="dark"] {
+    color-scheme: dark;
+    --theme-bg: #1c2427;
+    --theme-surface: #263034;
+    --theme-raised: #303c40;
+    --theme-text: #f0f3f2;
+    --theme-muted: #c0ccca;
+    --theme-border: #465457;
+    --theme-control-border: #7c8a8b;
+    --theme-focus: #b1d9c9;
+    --theme-link: #b3dbc9;
+    --theme-selected: #354c47;
+    --theme-action: #006B4F;
+    --theme-action-hover: #107555;
+    --ad-bg: var(--theme-bg);
+    --ad-card: var(--theme-surface);
+    --ad-ink: var(--theme-text);
+    --ad-muted: var(--theme-muted);
+    --ad-line: var(--theme-border);
+    --ad-green: var(--theme-link);
+    background: var(--theme-bg);
+}
+
+.saludclick-theme.saludclick-theme {
+    display: inline-grid;
+    place-items: center;
+    flex: 0 0 auto;
+    width: 2.375rem;
+    height: 2.375rem;
+    min-height: 0;
+    padding: 0;
+    border: 1px solid var(--theme-border);
+    border-radius: 50%;
+    background: var(--theme-surface);
+    color: var(--theme-text);
+    font-size: 1rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.saludclick-theme:hover {
+    border-color: var(--theme-focus);
+    background: var(--theme-selected, #edf6ee);
+}
+
+.auth-back-link + .saludclick-theme {
+    margin-inline-start: .5rem;
+    vertical-align: middle;
+}
+
+.saludclick-theme-floating {
+    position: absolute;
+    top: .75rem;
+    right: .75rem;
+    z-index: 2;
+}
+
+html[data-theme] :focus-visible {
+    outline: 3px solid var(--theme-focus);
+    outline-offset: 2px;
+}
+
+html[data-theme="dark"] body,
+html[data-theme="dark"] body.farmacia-dashboard-page,
+html[data-theme="dark"] body.dashboard-body main {
+    background: var(--theme-bg);
+    color: var(--theme-text);
+}
+
+html[data-theme="dark"] body:is(.home-page, .auth-page) {
+    --public-ink: var(--theme-text);
+    --public-muted: var(--theme-muted);
+    --public-green: var(--theme-link);
+    --public-green-dark: var(--theme-link);
+    --public-green-soft: var(--theme-selected);
+    --public-border: var(--theme-border);
+}
+
+html[data-theme="dark"] body.admin-console {
+    --admin-ink: var(--theme-text);
+    --admin-muted: var(--theme-muted);
+    --admin-border: var(--theme-border);
+}
+
+html[data-theme="dark"] body.home-page :is(.home-hero, .servicios, .beneficios, .portada-faq) {
+    background: var(--theme-bg);
+}
+
+html[data-theme="dark"] .home-page .home-navbar,
+html[data-theme="dark"] .home-page .home-navbar nav#menu {
+    background: var(--theme-surface);
+    border-color: var(--theme-border);
+}
+
+html[data-theme="dark"] .home-page .home-navbar nav#menu .home-nav-links a {
+    color: var(--theme-text);
+}
+
+html[data-theme="dark"] .home-page .home-navbar nav#menu .home-nav-links a:is(:hover, :focus-visible),
+html[data-theme="dark"] .home-page .home-menu-toggle:is(:hover, :focus-visible, [aria-expanded="true"]) {
+    background: var(--theme-selected);
+    color: var(--theme-text);
+}
+
+html[data-theme="dark"] .home-page .home-menu-toggle,
+html[data-theme="dark"] .home-page .home-search {
+    background: var(--theme-surface);
+    border-color: var(--theme-control-border);
+}
+
+html[data-theme="dark"] .home-page .home-menu-toggle:is(:hover, :focus-visible, [aria-expanded="true"]) {
+    outline-color: var(--theme-focus);
+}
+
+html[data-theme="dark"] .home-page .home-search input {
+    background: var(--theme-raised);
+    color: var(--theme-text);
+}
+
+html[data-theme="dark"] .home-page .home-search input:focus {
+    outline-color: var(--theme-focus);
+}
+
+html[data-theme="dark"] .home-page .home-header-row .home-login-link,
+html[data-theme="dark"] .home-page .home-search button,
+html[data-theme="dark"] .home-page .home-hero .hero-botones .btn-primary {
+    --public-green: var(--theme-action);
+    --public-green-dark: var(--theme-action-hover);
+    color: #fff;
+    border-color: #81a69a;
+}
+
+html[data-theme="dark"] .home-page .home-hero .hero-botones .btn-primary:is(:hover, :focus-visible) {
+    --public-green: var(--theme-action-hover);
+}
+
+html[data-theme="dark"] .home-page .catalogo-publico .btn-outline,
+html[data-theme="dark"] .home-page .home-hero .hero-botones .btn-outline {
+    background: var(--theme-surface);
+    color: var(--theme-text);
+    border-color: var(--theme-control-border);
+}
+
+html[data-theme="dark"] .home-page .catalogo-publico .btn-outline:is(:hover, :focus-visible),
+html[data-theme="dark"] .home-page .home-hero .hero-botones .btn-outline:is(:hover, :focus-visible) {
+    background: var(--theme-raised);
+    color: var(--theme-text);
+    border-color: var(--theme-focus);
+}
+
+html[data-theme="dark"] body.home-page :is(.catalogo-publico-lista > *, .beneficio, .portada-faq details),
+html[data-theme="dark"] #servicios .servicio-tarjeta {
+    background: var(--theme-surface);
+    color: var(--theme-text);
+    border-color: var(--theme-border);
+}
+
+html[data-theme="dark"] body.auth-page :is(.auth-back-link, .auth-privacy-note, .auth-footer) {
+    color: var(--theme-muted);
+}
+
+html[data-theme="dark"] body.auth-page .auth-highlight-icon {
+    background: var(--theme-surface);
+    border-color: var(--theme-border);
+}
+
+html[data-theme="dark"] body.dashboard-body .servicios,
+html[data-theme="dark"] #farmaciaApp[data-farmacia-module="dashboard"] {
+    background: var(--theme-bg);
+}
+
+html[data-theme="dark"] body.dashboard-body .servicios h2,
+html[data-theme="dark"] #farmaciaApp[data-farmacia-module="dashboard"] .admin-page-heading h1 {
+    color: var(--theme-text);
+}
+
+html[data-theme="dark"] #farmaciaApp[data-farmacia-module="dashboard"] :is(.farmacia-dashboard-profile, #farmaciaLinkedEps),
+html[data-theme="dark"] body.admin-console .admin-topbar-copy span {
+    color: var(--theme-muted);
+}
+
+html[data-theme="dark"] body :is(
+    .card, .stat-card, .auth-panel, .ad-card, .modal-content, .modal-pedido-contenido, dialog,
+    .medicamento-card, .perfil-card, .form-container, .dashboard-stat,
+    .checkout-cart-table, .orders-table, .historial-table, .farmacia-table, .ad-message,
+    .navbar, .admin-topbar, .dropdown-menu, .table, .form-control, .form-select,
+    .farmacia-dashboard-card, .farmacia-order, .farmacia-metric, .farmacia-notification,
+    .vitalix-dialog, .vitalix-menu, .vitalix-option, .vitalix-composer,
+    .vitalix-message-assistant .vitalix-message-content, .chat-list, .chat-window,
+    .chat-window-header, .chat-list-item, .chat-composer, .chat-bubble
+) {
+    background-color: var(--theme-surface);
+    color: var(--theme-text);
+    border-color: var(--theme-border);
+    --bs-table-bg: var(--theme-surface);
+    --bs-table-color: var(--theme-text);
+    --bs-table-border-color: var(--theme-border);
+}
+
+html[data-theme="dark"] body :is(
+    input:not([type="checkbox"], [type="radio"], [type="submit"], [type="button"]),
+    select, textarea, .ad-workspace th, th, .ad-message.staff
+) {
+    background-color: var(--theme-raised);
+    color: var(--theme-text);
+    border-color: var(--theme-control-border);
+}
+
+html[data-theme="dark"] body :is(.card, .stat-card, .auth-panel, .ad-card, dialog)
+    :is(h1, h2, h3, h4, label, strong, legend) {
+    color: var(--theme-text);
+}
+
+html[data-theme="dark"] body :is(.card p, .auth-panel p, .text-muted, .ad-muted),
+html[data-theme="dark"] body input::placeholder,
+html[data-theme="dark"] body textarea::placeholder {
+    color: var(--theme-muted);
+}
+
+html[data-theme="dark"] body.ad-workspace .ad-primary {
+    background: var(--theme-action);
+    color: white;
+    border-color: #81a69a;
+}
+
+html[data-theme="dark"] body :is(.ad-button, .ad-workspace button:not(.ad-primary, .saludclick-theme), .user-dropdown) {
+    color: var(--theme-text);
+    background-color: var(--theme-raised);
+    border-color: var(--theme-control-border);
+}
+
+html[data-theme="dark"] body :is(.ad-card, .auth-panel, .navbar, .dropdown-menu, .user-dropdown) a:not(.ad-button, .btn) {
+    color: var(--theme-link);
+}
+
+html[data-theme="dark"] body :is(.ad-sidebar, .admin-sidebar, .sidebar) {
+    background: #06382F;
+    color: var(--theme-text);
+}
+
+html[data-theme="dark"] body :is(.ad-sidebar nav a, .admin-side-link, .sidebar nav a) {
+    color: var(--theme-muted);
+}
+
+html[data-theme="dark"] body :is(.ad-sidebar nav a, .admin-side-link, .sidebar nav a):is(:hover, .active, [aria-current="page"]) {
+    background: #107555;
+    color: #FFFFFF;
+}
+
+html[data-theme="dark"] body :is(.orders-table, .historial-table, .farmacia-table, .ad-workspace table) :is(td, th) {
+    border-color: var(--theme-border);
+    color: var(--theme-text);
+}
+
+html[data-theme="dark"] body :is(.orders-table, .historial-table, .farmacia-table, .ad-workspace table) tbody tr:hover {
+    background-color: var(--theme-raised);
+}
+
+html[data-theme="dark"] body :is(.chat-bubble.mine, .vitalix-message-user .vitalix-message-content, .ad-message.staff, .ad-badge) {
+    background-color: var(--theme-selected);
+    color: var(--theme-text);
+}
+
+html[data-theme="dark"] body :is(.chat-bubble, .vitalix-message-content, .ad-message) :is(time, footer) {
+    color: var(--theme-muted);
+}

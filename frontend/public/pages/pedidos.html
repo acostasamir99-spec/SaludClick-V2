@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cargar fórmulas médicas | SaludClick</title>
+  <script src="/api-config.js"></script>
+  <script src="/js/theme.js"></script>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="/css/theme.css">
+  <link rel="stylesheet" href="/css/administrative.css">
+  <link rel="stylesheet" href="/css/panel-menu.css">
+  <link rel="stylesheet" href="/css/role-dashboard.css">
+  <link rel="stylesheet" href="/css/paciente-catalogo.css">
+  <link rel="stylesheet" href="/css/paciente-panel.css">
+</head>
+<body class="ad-workspace role-dashboard patient-dashboard" data-patient-page="pedidos">
+  <main class="ad-main" hidden>
+<h1>Cargar fórmulas médicas</h1>
+<section id="solicitarFormula" class="ad-card">
+  <h2>Fórmula médica</h2><p>Adjunta tu fórmula para que la farmacia pueda tramitar la solicitud.</p>
+  <form id="nuevaSolicitudFormula" class="patient-fields">
+    <label hidden id="formulaExistenteLabel">Usar una fórmula existente <select id="formulaExistente"><option value="">Seleccionar archivo nuevo</option></select></label>
+    <label id="archivoLabel" class="patient-upload">
+      <input type="file" id="archivoSolicitudFormula" accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp" aria-labelledby="archivoAccion" aria-describedby="archivoFormatos archivoNombre" required>
+      <i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i>
+      <span class="patient-upload-copy">
+        <strong id="archivoAccion">Seleccionar archivo</strong>
+        <span id="archivoFormatos">PDF de hasta 5 MB para solicitudes. JPG, PNG y WEBP para registro documental.</span>
+        <span id="archivoNombre" role="status">Ningún archivo seleccionado</span>
+      </span>
+    </label>
+    <button type="button" id="verSeleccion" class="ad-button" hidden>Ver archivo seleccionado</button>
+    <label hidden id="tramiteLabel">Solicitud para la fórmula <select id="tramite"></select></label>
+    <label class="patient-check" id="consentimientoLabel"><input type="checkbox" id="consentimientoFormula" required> <span id="textoConsentimiento">Autorizo a la farmacia asignada a consultar y descargar el PDF para tramitar mi solicitud.</span></label>
+    <label class="patient-check" id="descargaLabel" hidden><input type="checkbox" id="autorizarDescarga"> Permitir que la farmacia descargue la fórmula existente.</label>
+    <div><button type="submit" class="ad-primary" id="enviarFormula">Enviar solicitud</button></div>
+  </form>
+  <p id="resultadoSolicitudFormula" role="status"></p><a id="solicitudSeguimiento" class="ad-button" hidden>Consultar seguimiento</a>
+</section>
+<section id="integracionEPS" data-eps-integration class="ad-card"><h2><i class="fa-solid fa-hospital" aria-hidden="true"></i> Integración IPS</h2><p>Consulta tu afiliación, autorizaciones y avisos del proceso IPS.</p></section>
+  </main>
+  <script type="module" src="/js/paciente-panel.js"></script>
+  <script type="module" src="/js/pedidos.js"></script>
+  <script type="module" src="/js/eps-integracion.js"></script>
+</body>
+</html>

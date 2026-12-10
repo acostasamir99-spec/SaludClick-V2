@@ -1,0 +1,1009 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Categoria {
+  id           Int           @id @default(autoincrement())
+  nombre       String        @unique @db.VarChar(100)
+  descripcion  String?       @db.VarChar(255)
+  created_at   DateTime?     @default(now()) @db.Timestamp(0)
+  updated_at   DateTime?     @default(now()) @db.Timestamp(0)
+  medicamentos Medicamento[]
+
+  @@map("categorias")
+}
+
+model Rol {
+  id          Int       @id @default(autoincrement())
+  nombre      String    @unique @db.VarChar(50)
+  descripcion String?   @db.VarChar(255)
+  created_at  DateTime? @default(now()) @db.Timestamp(0)
+  updated_at  DateTime? @default(now()) @db.Timestamp(0)
+  usuarios    Usuario[]
+
+  @@map("roles")
+}
+
+model Usuario {
+  autorizaciones_pdf_enviadas DispensacionEtapa[] @relation("DispensacionAutorizacionActor")
+  stock_domicilios FarmaciaStockEvento[] @relation("StockDomiciliario")
+  farmacia_perfil_dispensacion FarmaciaPersonalDispensacion? @relation("DispensacionEmpleado")
+  farmacia_equipo_dispensacion FarmaciaPersonalDispensacion[] @relation("DispensacionFarmacia")
+  dispensaciones_asignadas DispensacionEtapa[] @relation("DispensacionAsignada")
+  visitas_dispensacion DispensacionEtapa[] @relation("DispensacionVisita")
+  habilitaciones_dispensacion DispensacionHabilitacion[] @relation("DispensacionHabilitado")
+  habilitaciones_otorgadas DispensacionHabilitacion[] @relation("DispensacionHabilitador")
+  actuaciones_dispensacion DispensacionEvento[]
+  constancias_dispensacion DispensacionConstancia[]
+  delegaciones_dispensacion DispensacionReceptor[] @relation("DispensacionDelegante")
+  recepciones_dispensacion DispensacionReceptor[] @relation("DispensacionDelegado")
+  acceso_ips IpsAcceso?
+  vinculos_eps EpsFarmacia[]
+  acceso_eps EpsAcceso?
+  eventos_actor_eps EpsEvento[]
+  seguimientos_responsable_eps EpsSeguimiento[]
+  autorizaciones_responsable_eps EpsAutorizacion[]
+  avisos_integrados EpsNotificacionCompartida[]
+  farmacia_existencias FarmaciaExistencia[]
+  farmacia_stock_eventos FarmaciaStockEvento[] @relation("StockFarmacia")
+  farmacia_stock_actor FarmaciaStockEvento[] @relation("StockActor")
+  identidad_afiliado_origen AfiliadoCuentaOrigen? @relation("CuentaOrigen")
+  identidades_origen_verificadas AfiliadoCuentaOrigen[] @relation("VerificadorOrigen")
+  solicitudes_ocultas SolicitudOcultaPaciente[]
+  farmacia_asignaciones FarmaciaAsignacion[] @relation("FarmaciaAsignada")
+  farmacia_asignaciones_creadas FarmaciaAsignacion[] @relation("AsignadorSolicitud")
+  farmacia_eventos FarmaciaSolicitudEvento[] @relation("FarmaciaEvento")
+  farmacia_eventos_actor FarmaciaSolicitudEvento[] @relation("ActorEvento")
+  farmacia_formulas_consentidas FarmaciaFormulaAutorizada[] @relation("AutorizadorFormula")
+  farmacia_catalogo_permiso FarmaciaCatalogoAutorizacion? @relation("FarmaciaPermisoCatalogo")
+  farmacia_catalogo_permisos_creados FarmaciaCatalogoAutorizacion[] @relation("AutorizadorCatalogo")
+  farmacia_catalogo_ambitos FarmaciaCatalogoAmbito[] @relation("FarmaciaAmbitoCatalogo")
+  farmacia_catalogo_ambitos_creados FarmaciaCatalogoAmbito[] @relation("AutorizadorAmbito")
+  farmacia_catalogo_auditoria FarmaciaCatalogoAuditoria[]
+  farmacia_sesion FarmaciaSesion?
+  farmacia_rutas FarmaciaRutaEps[] @relation("FarmaciaRuta")
+  farmacia_rutas_creadas FarmaciaRutaEps[] @relation("AutorRuta")
+  farmacia_permisos_actor FarmaciaAutorizacionEvento[] @relation("ActorAutorizacion")
+  farmacia_permisos_destino FarmaciaAutorizacionEvento[] @relation("DestinoAutorizacion")
+  notificaciones_farmacia NotificacionFarmacia[]
+  atenciones_administrativas AtencionAdministrativa[] @relation("ClienteAdministrativo")
+  atenciones_asignadas AtencionAdministrativa[] @relation("ResponsableAdministrativo")
+  mensajes_administrativos MensajeAdministrativo[]
+  notificaciones_administrativas NotificacionAdministrativa[]
+  actividades_administrativas ActividadAdministrativa[]
+  preferencias_administrativas PreferenciaAdministrativa?
+  afiliado Afiliado? @relation("CuentaAfiliado")
+  afiliados_verificados Afiliado[] @relation("VerificadorAfiliado")
+  id                       Int                 @id @default(autoincrement())
+  nombre                   String              @db.VarChar(100)
+  apellido                 String              @db.VarChar(100)
+  correo                   String              @unique @db.VarChar(150)
+  telefono                 String?             @db.VarChar(20)
+  cedula                   String?             @unique @db.VarChar(30)
+  tipo_documento           String?             @db.VarChar(10)
+  ciudad                   String?             @db.VarChar(100)
+  password                 String              @db.VarChar(255)
+  google_subject           String?             @unique @db.VarChar(255)
+  session_version          Int                 @default(1)
+  correo_verificado_at     DateTime?           @db.Timestamptz
+  alta_diferenciada        Boolean             @default(false)
+  rol_id                   Int
+  estado                   EstadoUsuario?      @default(ACTIVO)
+  created_at               DateTime?           @default(now()) @db.Timestamp(0)
+  updated_at               DateTime?           @default(now()) @db.Timestamp(0)
+  pagos                    Pago[]
+  recordatorios            Recordatorio[]
+  solicitudes              Solicitud[]
+  tokens_recuperacion      TokenRecuperacion[]
+  formulas_medicas         FormulaMedica[]
+  conversaciones_cliente   Conversacion[]      @relation("ConversacionCliente")
+  conversaciones_asignadas Conversacion[]      @relation("ConversacionAgente")
+  mensajes_chat            MensajeChat[]
+  auditorias_pacientes_autorizados AuditoriaPacienteAutorizado[] @relation("AuditoriaAdministrador")
+  rol                      Rol                 @relation(fields: [rol_id], references: [id])
+
+  @@index([rol_id])
+  @@map("usuarios")
+}
+
+// Los 13 valores del CSV se conservan como texto, sin normalización.
+model Afiliado {
+  @@index([eps_id, usuario_id], map:"eps_affiliate_patient")
+  @@index([eps_id, estado, id], map:"eps_affiliate_scope")
+  autorizaciones_eps EpsAutorizacion[]
+  eps_version Int @default(1)
+  id String @id
+  nombres String
+  apellidos String
+  tipo_documento String
+  documento String @unique
+  fecha_nacimiento String
+  telefono String
+  correo String
+  direccion String
+  ciudad String
+  regimen String
+  estado String
+  eps_id String
+  usuario_id Int? @unique
+  verificado_por Int?
+  verificado_at DateTime?
+  usuario Usuario? @relation("CuentaAfiliado", fields: [usuario_id], references: [id], onDelete: Restrict)
+  verificador Usuario? @relation("VerificadorAfiliado", fields: [verificado_por], references: [id], onDelete: Restrict)
+
+  @@map("afiliados")
+}
+
+model Medicamento {
+  existencias_eps EpsExistencia[]
+  farmacia_existencias FarmaciaExistencia[]
+  farmacia_stock_eventos FarmaciaStockEvento[]
+  farmacia_ambito FarmaciaCatalogoAmbito?
+  farmacia_auditoria FarmaciaCatalogoAuditoria[]
+  id                         Int                 @id @default(autoincrement())
+  nombre                     String              @db.VarChar(150)
+  descripcion                String?
+  categoria_id               Int
+  precio                     Decimal             @db.Decimal(10, 2)
+  stock                      Int                 @default(0)
+  stock_minimo               Int                 @default(0)
+  unidades_por_caja          Int?
+  stock_minimo_cajas         Int                 @default(0)
+  imagen                     String?             @db.VarChar(255)
+  estado                     EstadoMedicamento?  @default(DISPONIBLE)
+  created_at                 DateTime?           @default(now()) @db.Timestamp(0)
+  updated_at                 DateTime?           @default(now()) @db.Timestamp(0)
+  codigo_fuente              String?             @unique @db.VarChar(80)
+  expediente                 String?             @db.VarChar(40)
+  nombre_generico            String?             @db.VarChar(180)
+  principio_activo           String?
+  concentracion              String?             @db.VarChar(120)
+  forma_farmaceutica         String?             @db.VarChar(120)
+  presentacion               String?             @db.VarChar(180)
+  via_administracion         String?             @db.VarChar(120)
+  titular_registro           String?             @db.VarChar(220)
+  registro_sanitario         String?             @db.VarChar(100)
+  estado_registro_invima     String?             @db.VarChar(80)
+  modalidad_comercializacion String?             @db.VarChar(180)
+  cum                        String?             @db.VarChar(80)
+  ium                        String?             @db.VarChar(80)
+  requiere_formula           Boolean?
+  catalogo_verificado        Boolean             @default(false)
+  precio_referencial         Decimal?            @db.Decimal(12, 2)
+  fuente_precio              String?             @db.VarChar(80)
+  fecha_precio               DateTime?           @db.Date
+  imagenes                   ImagenMedicamento[]
+  observaciones_precio       ObservacionPrecio[]
+  detalles_solicitud         DetalleSolicitud[]
+  categoria                  Categoria           @relation(fields: [categoria_id], references: [id])
+  recordatorios              Recordatorio[]
+
+  @@index([categoria_id])
+  @@index([estado])
+  @@index([nombre])
+  @@index([principio_activo])
+  @@index([registro_sanitario])
+  @@index([estado_registro_invima])
+  @@map("medicamentos")
+}
+
+model ImagenMedicamento {
+  id             Int         @id @default(autoincrement())
+  medicamento_id Int
+  url            String      @db.VarChar(500)
+  texto_alt      String?     @db.VarChar(255)
+  es_principal   Boolean     @default(false)
+  created_at     DateTime    @default(now()) @db.Timestamp(0)
+  medicamento    Medicamento @relation(fields: [medicamento_id], references: [id], onDelete: Cascade)
+
+  @@index([medicamento_id])
+  @@map("imagenes_medicamento")
+}
+
+model ObservacionPrecio {
+  id             Int         @id @default(autoincrement())
+  medicamento_id Int
+  valor          Decimal     @db.Decimal(12, 2)
+  moneda         String      @default("COP") @db.VarChar(3)
+  fuente         String      @db.VarChar(80)
+  fecha_corte    DateTime    @db.Date
+  notas          String?
+  created_at     DateTime    @default(now()) @db.Timestamp(0)
+  medicamento    Medicamento @relation(fields: [medicamento_id], references: [id], onDelete: Cascade)
+
+  @@index([medicamento_id, fecha_corte])
+  @@map("observaciones_precio")
+}
+
+model Solicitud {
+  solo_formula     Boolean            @default(false)
+  dispensacion DispensacionEtapa?
+  autorizaciones_eps EpsAutorizacion[]
+  seguimientos_eps EpsSeguimiento[]
+  farmacia_stock_eventos FarmaciaStockEvento[]
+  ocultaciones_paciente SolicitudOcultaPaciente[]
+  farmacia_asignacion FarmaciaAsignacion?
+  farmacia_eventos FarmaciaSolicitudEvento[]
+  farmacia_formulas FarmaciaFormulaAutorizada[]
+  id               Int                @id @default(autoincrement())
+  usuario_id       Int
+  fecha            DateTime?          @default(now()) @db.Timestamp(0)
+  estado           EstadoSolicitud?   @default(PENDIENTE)
+  tipo_entrega     TipoEntrega?       @default(RECOGER)
+  direccion        String?            @db.VarChar(255)
+  observaciones    String?
+  idempotency_key  String?            @db.Uuid
+  idempotency_hash String?            @db.Char(64)
+  created_at       DateTime?          @default(now()) @db.Timestamp(0)
+  updated_at       DateTime?          @default(now()) @db.Timestamp(0)
+  detalles         DetalleSolicitud[]
+  pagos            Pago[]
+  usuario          Usuario            @relation(fields: [usuario_id], references: [id])
+
+  @@unique([usuario_id, idempotency_key], map: "solicitudes_usuario_id_idempotency_key_key")
+  @@index([usuario_id])
+  @@index([estado])
+  @@map("solicitudes")
+}
+
+model DetalleSolicitud {
+  id             Int         @id @default(autoincrement())
+  solicitud_id   Int
+  medicamento_id Int
+  cantidad       Int
+  precio         Decimal     @db.Decimal(10, 2)
+  subtotal       Decimal     @db.Decimal(10, 2)
+  created_at     DateTime?   @default(now()) @db.Timestamp(0)
+  medicamento    Medicamento @relation(fields: [medicamento_id], references: [id])
+  solicitud      Solicitud   @relation(fields: [solicitud_id], references: [id])
+
+  @@index([solicitud_id])
+  @@index([medicamento_id])
+  @@map("detalle_solicitud")
+}
+
+model Pago {
+  id              Int        @id @default(autoincrement())
+  solicitud_id    Int
+  usuario_id      Int
+  referencia      String     @unique @db.VarChar(80)
+  metodo          MetodoPago
+  marca           String     @db.VarChar(30)
+  ultimos_digitos String     @db.Char(4)
+  monto           Decimal    @db.Decimal(10, 2)
+  estado          EstadoPago
+  simulacion      Boolean    @default(true)
+  created_at      DateTime?  @default(now()) @db.Timestamp(0)
+  solicitud       Solicitud  @relation(fields: [solicitud_id], references: [id])
+  usuario         Usuario    @relation(fields: [usuario_id], references: [id])
+
+  @@index([solicitud_id])
+  @@index([usuario_id])
+  @@map("pagos")
+}
+
+model Recordatorio {
+  id             Int                    @id @default(autoincrement())
+  usuario_id     Int
+  medicamento_id Int
+  hora           DateTime               @db.Time(0)
+  frecuencia     FrecuenciaRecordatorio
+  fecha_inicio   DateTime               @db.Date
+  fecha_fin      DateTime?              @db.Date
+  estado         EstadoRecordatorio?    @default(ACTIVO)
+  created_at     DateTime?              @default(now()) @db.Timestamp(0)
+  updated_at     DateTime?              @default(now()) @db.Timestamp(0)
+  medicamento    Medicamento            @relation(fields: [medicamento_id], references: [id])
+  usuario        Usuario                @relation(fields: [usuario_id], references: [id])
+
+  @@index([usuario_id])
+  @@index([medicamento_id])
+  @@map("recordatorios")
+}
+
+model TokenRecuperacion {
+  id         Int       @id @default(autoincrement())
+  usuario_id Int
+  token_hash String    @unique @db.Char(64)
+  expira_en  DateTime  @db.Timestamp(0)
+  created_at DateTime? @default(now()) @db.Timestamp(0)
+  usuario    Usuario   @relation(fields: [usuario_id], references: [id])
+
+  @@index([usuario_id])
+  @@index([expira_en])
+  @@map("tokens_recuperacion")
+}
+
+model playing_with_neon {
+  id    Int    @id @default(autoincrement())
+  name  String
+  value Float? @db.Real
+}
+
+enum EstadoMedicamento {
+  DISPONIBLE
+  AGOTADO
+  INACTIVO
+}
+
+enum MetodoPago {
+  TARJETA
+}
+
+enum EstadoPago {
+  APROBADO
+  RECHAZADO
+  PENDIENTE
+}
+
+enum FrecuenciaRecordatorio {
+  CADA_8_HORAS
+  CADA_12_HORAS
+  CADA_24_HORAS
+}
+
+enum EstadoRecordatorio {
+  ACTIVO
+  INACTIVO
+}
+
+enum EstadoSolicitud {
+  PENDIENTE
+  APROBADA
+  PREPARANDO
+  LISTA
+  ENTREGADA
+  CANCELADA
+}
+
+enum TipoEntrega {
+  RECOGER
+  DOMICILIO
+}
+
+enum EstadoUsuario {
+  ACTIVO
+  INACTIVO
+}
+
+enum EstadoPacienteAutorizado {
+  AUTORIZADO
+  REVOCADO
+}
+
+model PacienteAutorizado {
+  id              Int                         @id @default(autoincrement())
+  nombres         String                      @db.VarChar(100)
+  apellidos       String                      @db.VarChar(100)
+  tipo_documento  String                      @db.VarChar(10)
+  cedula          String                      @unique @db.VarChar(30)
+  estado          EstadoPacienteAutorizado    @default(AUTORIZADO)
+  created_at      DateTime                    @default(now()) @db.Timestamp(0)
+  updated_at      DateTime                    @updatedAt @db.Timestamp(0)
+  auditorias      AuditoriaPacienteAutorizado[]
+
+  @@index([estado])
+  @@index([apellidos, nombres])
+  @@map("pacientes_autorizados")
+}
+
+model AuditoriaPacienteAutorizado {
+  id                Int                @id @default(autoincrement())
+  paciente_id       Int
+  administrador_id  Int
+  accion            String             @db.VarChar(30)
+  campos_modificados String[]           @default([])
+  created_at        DateTime           @default(now()) @db.Timestamp(0)
+  paciente          PacienteAutorizado @relation(fields: [paciente_id], references: [id], onDelete: Restrict)
+  administrador     Usuario            @relation("AuditoriaAdministrador", fields: [administrador_id], references: [id], onDelete: Restrict)
+
+  @@index([paciente_id, created_at])
+  @@index([administrador_id, created_at])
+  @@map("auditorias_pacientes_autorizados")
+}
+
+model FormulaMedica {
+  farmacia_autorizaciones FarmaciaFormulaAutorizada[]
+  id              Int      @id @default(autoincrement())
+  usuario_id      Int
+  nombre_archivo  String   @db.VarChar(255)
+  nombre_original String   @db.VarChar(180)
+  tipo_mime       String   @db.VarChar(100)
+  ruta_archivo    String   @db.VarChar(500)
+  tamano          Int
+  descripcion     String?
+  estado          String   @default("PENDIENTE") @db.VarChar(20)
+  fecha_subida    DateTime @default(now()) @db.Timestamp(0)
+
+  usuario Usuario @relation(fields: [usuario_id], references: [id], onDelete: Cascade)
+
+  @@index([usuario_id])
+  @@index([estado])
+  @@map("formulas_medicas")
+}
+
+model Conversacion {
+  id         Int           @id @default(autoincrement())
+  cliente_id Int
+  agente_id  Int?
+  estado     EstadoChat    @default(ABIERTA)
+  created_at DateTime      @default(now()) @db.Timestamp(0)
+  updated_at DateTime      @updatedAt @db.Timestamp(0)
+  cliente    Usuario       @relation("ConversacionCliente", fields: [cliente_id], references: [id], onDelete: Cascade)
+  agente     Usuario?      @relation("ConversacionAgente", fields: [agente_id], references: [id], onDelete: SetNull)
+  mensajes   MensajeChat[]
+
+  @@index([cliente_id, updated_at])
+  @@index([agente_id, estado, updated_at])
+  @@map("conversaciones")
+}
+
+model MensajeChat {
+  id              Int           @id @default(autoincrement())
+  conversacion_id Int
+  remitente_id    Int
+  contenido       String        @db.VarChar(2000)
+  estado          EstadoMensaje @default(ENVIADO)
+  created_at      DateTime      @default(now()) @db.Timestamp(0)
+  entregado_at    DateTime?     @db.Timestamp(0)
+  leido_at        DateTime?     @db.Timestamp(0)
+  conversacion    Conversacion  @relation(fields: [conversacion_id], references: [id], onDelete: Cascade)
+  remitente       Usuario       @relation(fields: [remitente_id], references: [id], onDelete: Cascade)
+
+  @@index([conversacion_id, created_at])
+  @@index([remitente_id])
+  @@map("mensajes_chat")
+}
+
+enum EstadoChat {
+  ABIERTA
+  CERRADA
+}
+
+enum EstadoMensaje {
+  ENVIADO
+  ENTREGADO
+  LEIDO
+}
+
+model AtencionAdministrativa {
+  id Int @id @default(autoincrement())
+  cliente_id Int?
+  visitante_hash String? @unique(map:"administrative_cases_visitante_key") @db.Char(64)
+  visitante_expira_at DateTime? @db.Timestamptz
+  responsable_id Int?
+  tipo String @db.VarChar(20)
+  asunto String @db.VarChar(160)
+  categoria String @db.VarChar(30)
+  estado String @default("ABIERTA") @db.VarChar(20)
+  created_at DateTime @default(now()) @db.Timestamptz
+  updated_at DateTime @default(now()) @db.Timestamptz
+  resuelta_at DateTime? @db.Timestamptz
+  cerrada_at DateTime? @db.Timestamptz
+  cliente Usuario? @relation("ClienteAdministrativo",fields:[cliente_id],references:[id],onDelete:Restrict)
+  responsable Usuario? @relation("ResponsableAdministrativo",fields:[responsable_id],references:[id],onDelete:Restrict)
+  mensajes MensajeAdministrativo[]
+  notificaciones NotificacionAdministrativa[]
+  @@index([cliente_id,created_at])
+  @@index([tipo,estado,created_at])
+  @@map("administrative_cases")
+}
+
+model MensajeAdministrativo {
+  id Int @id @default(autoincrement())
+  caso_id Int
+  remitente_id Int?
+  contenido String @db.VarChar(2000)
+  created_at DateTime @default(now()) @db.Timestamptz
+  leido_at DateTime? @db.Timestamptz
+  caso AtencionAdministrativa @relation(fields:[caso_id],references:[id],onDelete:Restrict)
+  remitente Usuario? @relation(fields:[remitente_id],references:[id],onDelete:Restrict)
+  @@index([caso_id,id])
+  @@map("administrative_messages")
+}
+
+model NotificacionFarmacia {
+  id                Int       @id @default(autoincrement())
+  destinatario_id   Int
+  tipo              String    @db.VarChar(40)
+  titulo            String    @db.VarChar(160)
+  mensaje           String    @db.VarChar(500)
+  referencia_evento String    @db.VarChar(180)
+  created_at        DateTime  @default(now()) @db.Timestamptz
+  leida_at          DateTime? @db.Timestamptz
+  destinatario      Usuario   @relation(fields: [destinatario_id], references: [id], onDelete: Restrict)
+
+  @@unique([destinatario_id, referencia_evento], map: "notificaciones_farmacia_destinatario_evento_key")
+  @@index([destinatario_id, created_at, id], map: "notificaciones_farmacia_destinatario_fecha_idx")
+  @@index([destinatario_id, leida_at], map: "notificaciones_farmacia_destinatario_leida_idx")
+  @@map("notificaciones_farmacia")
+}
+
+model NotificacionAdministrativa {
+  id Int @id @default(autoincrement())
+  destinatario_id Int
+  caso_id Int?
+  tipo String @db.VarChar(30)
+  titulo String @db.VarChar(160)
+  created_at DateTime @default(now()) @db.Timestamptz
+  leida_at DateTime? @db.Timestamptz
+  destinatario Usuario @relation(fields:[destinatario_id],references:[id],onDelete:Restrict)
+  caso AtencionAdministrativa? @relation(fields:[caso_id],references:[id],onDelete:Restrict)
+  @@index([destinatario_id,leida_at,created_at])
+  @@map("administrative_notifications")
+}
+
+model ActividadAdministrativa {
+  id Int @id @default(autoincrement())
+  actor_id Int?
+  accion String @db.VarChar(60)
+  entidad String @db.VarChar(30)
+  registro_id String @db.VarChar(80)
+  resultado String @default("EXITO") @db.VarChar(20)
+  campos String[] @default([])
+  created_at DateTime @default(now()) @db.Timestamptz
+  actor Usuario? @relation(fields:[actor_id],references:[id],onDelete:Restrict)
+  @@index([created_at,actor_id])
+  @@map("administrative_audit")
+}
+
+model ConfiguracionAdministrativa {
+  clave String @id @db.VarChar(50)
+  valor Json
+  updated_at DateTime @default(now()) @db.Timestamptz
+  @@map("administrative_settings")
+}
+
+model PreferenciaAdministrativa {
+  usuario_id Int @id
+  notificaciones Boolean @default(true)
+  compacto Boolean @default(false)
+  sesiones_revocadas_at DateTime? @db.Timestamptz
+  usuario Usuario @relation(fields:[usuario_id],references:[id],onDelete:Restrict)
+  @@map("administrative_preferences")
+}
+
+// Relaciones protegidas por FK/RESTRICT en la migración aditiva revisada.
+// La operación se mantiene desactivada hasta aplicar y verificar el esquema.
+model FarmaciaAsignacion {
+  solicitud_id Int @id
+  farmacia_id Int
+  asignado_por Int
+  asignada_at DateTime @default(now()) @db.Timestamptz
+  activa Boolean @default(true)
+  version Int @default(1)
+  solicitud Solicitud @relation(fields:[solicitud_id],references:[id],onDelete:Restrict,onUpdate:NoAction)
+  farmacia Usuario @relation("FarmaciaAsignada",fields:[farmacia_id],references:[id],onDelete:Restrict,onUpdate:NoAction)
+  asignador Usuario @relation("AsignadorSolicitud",fields:[asignado_por],references:[id],onDelete:Restrict,onUpdate:NoAction)
+  @@index([farmacia_id,activa,solicitud_id],map:"farmacia_asignaciones_ambito_idx")
+  @@map("farmacia_asignaciones")
+}
+model FarmaciaSolicitudEvento {
+  id Int @id @default(autoincrement())
+  solicitud_id Int
+  farmacia_id Int
+  actor_id Int
+  estado_anterior String @db.VarChar(20)
+  estado String @db.VarChar(20)
+  clave String @db.Uuid
+  huella String @db.Char(64)
+  recepcion String? @db.VarChar(500)
+  observaciones String? @db.VarChar(500)
+  cantidades Json @default("[]")
+  created_at DateTime @default(now()) @db.Timestamptz
+  solicitud Solicitud @relation(fields:[solicitud_id],references:[id],onDelete:Restrict,onUpdate:NoAction)
+  farmacia Usuario @relation("FarmaciaEvento",fields:[farmacia_id],references:[id],onDelete:Restrict,onUpdate:NoAction)
+  actor Usuario @relation("ActorEvento",fields:[actor_id],references:[id],onDelete:Restrict,onUpdate:NoAction)
+  @@unique([farmacia_id,clave])
+  @@unique([solicitud_id,estado],map:"farmacia_evento_estado_key")
+  @@index([solicitud_id,id],map:"farmacia_eventos_solicitud_idx")
+  @@index([farmacia_id,created_at],map:"farmacia_eventos_fecha_idx")
+  @@map("farmacia_solicitud_eventos")
+}
+model FarmaciaFormulaAutorizada {
+  solicitud_id Int
+  formula_id Int
+  autorizado_por Int
+  activa Boolean @default(true)
+  permite_descarga Boolean @default(false)
+  created_at DateTime @default(now()) @db.Timestamptz
+  solicitud Solicitud @relation(fields:[solicitud_id],references:[id],onDelete:Restrict,onUpdate:NoAction)
+  formula FormulaMedica @relation(fields:[formula_id],references:[id],onDelete:Restrict,onUpdate:NoAction)
+  autorizador Usuario @relation("AutorizadorFormula",fields:[autorizado_por],references:[id],onDelete:Restrict,onUpdate:NoAction)
+  @@id([solicitud_id,formula_id])
+  @@map("farmacia_formulas_autorizadas")
+}
+model FarmaciaCatalogoAutorizacion {
+  farmacia_id Int @id
+  autorizado_por Int
+  puede_crear Boolean @default(false)
+  activa Boolean @default(true)
+  created_at DateTime @default(now()) @db.Timestamptz
+  farmacia Usuario @relation("FarmaciaPermisoCatalogo",fields:[farmacia_id],references:[id],onDelete:Restrict,onUpdate:NoAction)
+  autorizador Usuario @relation("AutorizadorCatalogo",fields:[autorizado_por],references:[id],onDelete:Restrict,onUpdate:NoAction)
+  @@map("farmacia_catalogo_autorizaciones")
+}
+model FarmaciaCatalogoAmbito {
+  medicamento_id Int @id
+  farmacia_id Int
+  autorizado_por Int
+  version Int @default(1)
+  activa Boolean @default(true)
+  medicamento Medicamento @relation(fields:[medicamento_id],references:[id],onDelete:Restrict,onUpdate:NoAction)
+  farmacia Usuario @relation("FarmaciaAmbitoCatalogo",fields:[farmacia_id],references:[id],onDelete:Restrict,onUpdate:NoAction)
+  autorizador Usuario @relation("AutorizadorAmbito",fields:[autorizado_por],references:[id],onDelete:Restrict,onUpdate:NoAction)
+  @@index([farmacia_id,activa],map:"farmacia_catalogo_ambito_idx")
+  @@map("farmacia_catalogo_ambitos")
+}
+model FarmaciaCatalogoAuditoria {
+  id Int @id @default(autoincrement())
+  farmacia_id Int
+  medicamento_id Int
+  accion String @db.VarChar(20)
+  campos String[]
+  created_at DateTime @default(now()) @db.Timestamptz
+  farmacia Usuario @relation(fields:[farmacia_id],references:[id],onDelete:Restrict,onUpdate:NoAction)
+  medicamento Medicamento @relation(fields:[medicamento_id],references:[id],onDelete:Restrict,onUpdate:NoAction)
+  @@map("farmacia_catalogo_auditoria")
+}
+model FarmaciaSesion {
+  usuario_id Int @id
+  revocadas_at DateTime @default(now()) @db.Timestamptz
+  usuario Usuario @relation(fields:[usuario_id],references:[id],onDelete:Restrict,onUpdate:NoAction)
+  @@map("farmacia_sesiones")
+}
+model FarmaciaRutaEps {
+  eps_id String @id
+  farmacia_id Int
+  autorizado_por Int
+  activa Boolean @default(true)
+  created_at DateTime @default(now()) @db.Timestamptz
+  farmacia Usuario @relation("FarmaciaRuta",fields:[farmacia_id],references:[id],onDelete:Restrict,onUpdate:NoAction)
+  autorizador Usuario @relation("AutorRuta",fields:[autorizado_por],references:[id],onDelete:Restrict,onUpdate:NoAction)
+  @@map("farmacia_rutas_eps")
+}
+model FarmaciaAutorizacionEvento {
+ id Int @id @default(autoincrement())
+ actor_id Int
+ farmacia_id Int
+ tipo String @db.VarChar(30)
+ detalle Json
+ created_at DateTime @default(now()) @db.Timestamptz
+ actor Usuario @relation("ActorAutorizacion",fields:[actor_id],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ farmacia Usuario @relation("DestinoAutorizacion",fields:[farmacia_id],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ @@map("farmacia_autorizacion_eventos")
+}
+model SolicitudOcultaPaciente {
+ usuario_id Int
+ solicitud_id Int
+ created_at DateTime @default(now()) @db.Timestamptz
+ usuario Usuario @relation(fields:[usuario_id],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ solicitud Solicitud @relation(fields:[solicitud_id],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ @@id([usuario_id,solicitud_id])
+ @@map("solicitudes_ocultas_paciente")
+}
+model AfiliadoCuentaOrigen {
+ usuario_id Int @id
+ afiliado_id String @unique
+ eps_id String
+ verificado_por Int
+ verificado_at DateTime @default(now()) @db.Timestamptz
+ usuario Usuario @relation("CuentaOrigen",fields:[usuario_id],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ verificador Usuario @relation("VerificadorOrigen",fields:[verificado_por],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ @@map("afiliado_cuentas_origen")
+}
+
+model FarmaciaExistencia {
+ farmacia_id Int
+ medicamento_id Int
+ cantidad Int @default(0)
+ reservado Int @default(0)
+ updated_at DateTime @default(now()) @db.Timestamptz
+ farmacia Usuario @relation(fields:[farmacia_id],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ medicamento Medicamento @relation(fields:[medicamento_id],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ eventos FarmaciaStockEvento[]
+ @@id([farmacia_id,medicamento_id])
+ @@map("farmacia_existencias")
+}
+model FarmaciaStockEvento {
+ id Int @id @default(autoincrement())
+ farmacia_id Int
+ medicamento_id Int
+ solicitud_id Int?
+ actor_id Int
+ tipo String @db.VarChar(12)
+ cantidad Int
+ clave String @db.Uuid
+ huella String @db.Char(64)
+ referencia String @db.VarChar(200)
+ etapa Int?
+ visita_id String? @db.Uuid
+ domiciliario_id Int?
+ operacion_etapa String? @default(dbgenerated()) @db.Uuid
+ created_at DateTime @default(now()) @db.Timestamptz
+ farmacia Usuario @relation("StockFarmacia",fields:[farmacia_id],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ actor Usuario @relation("StockActor",fields:[actor_id],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ domiciliario Usuario? @relation("StockDomiciliario",fields:[domiciliario_id],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ medicamento Medicamento @relation(fields:[medicamento_id],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ solicitud Solicitud? @relation(fields:[solicitud_id],references:[id],onDelete:Restrict,onUpdate:NoAction)
+ existencia FarmaciaExistencia @relation(fields:[farmacia_id,medicamento_id],references:[farmacia_id,medicamento_id],onDelete:Restrict,onUpdate:NoAction)
+ operacion DispensacionEvento? @relation(fields:[solicitud_id,operacion_etapa],references:[solicitud_id,clave],onDelete:NoAction,onUpdate:NoAction,map:"farmacia_stock_eventos_operacion_etapa_fkey")
+ @@index([farmacia_id,created_at],map:"farmacia_stock_eventos_fecha_idx")
+ @@map("farmacia_stock_eventos")
+}
+
+// EPS: aislamiento explicito. No se asignan entidades ni cuentas automaticamente.
+model EpsEntidad {
+  prestadores IpsEps[]
+  avisos_integrados EpsNotificacionCompartida[]
+  id String @id @db.VarChar(80)
+  nombre String @db.VarChar(150)
+  nit String @unique @db.VarChar(30)
+  correo String @db.VarChar(150)
+  telefono String @db.VarChar(20)
+  direccion String @db.VarChar(255)
+  ciudad String @db.VarChar(100)
+  activa Boolean @default(true)
+  version Int @default(1)
+  accesos EpsAcceso[]
+  farmacias EpsFarmacia[]
+  autorizaciones EpsAutorizacion[]
+  seguimientos EpsSeguimiento[]
+  eventos EpsEvento[]
+  @@map("eps_entidades")
+}
+
+model IpsEntidad {
+  dispensaciones DispensacionEtapa[]
+  id           String @id @db.VarChar(80)
+  nombre       String @db.VarChar(150)
+  nit          String @unique @db.VarChar(30)
+  activa       Boolean @default(false)
+  accesos      IpsAcceso[]
+  aseguradoras IpsEps[]
+
+  @@map("ips_entidades")
+}
+
+model IpsEps {
+  ips_id String @db.VarChar(80)
+  eps_id String @db.VarChar(80)
+  activa Boolean @default(false)
+  ips    IpsEntidad @relation(fields: [ips_id], references: [id], onDelete: Restrict)
+  eps    EpsEntidad @relation(fields: [eps_id], references: [id], onDelete: Restrict)
+
+  @@id([ips_id, eps_id])
+  @@index([eps_id])
+  @@map("ips_eps")
+}
+
+model IpsAcceso {
+  usuario_id  Int @id
+  ips_id      String @db.VarChar(80)
+  activo      Boolean @default(false)
+  responsable Boolean @default(false)
+  clinico     Boolean @default(false)
+  revocado_at DateTime? @db.Timestamptz
+  usuario     Usuario @relation(fields: [usuario_id], references: [id], onDelete: Restrict)
+  ips         IpsEntidad @relation(fields: [ips_id], references: [id], onDelete: Restrict)
+
+  @@index([ips_id, activo])
+  @@map("ips_accesos")
+}
+
+model FarmaciaPersonalDispensacion {
+  usuario_id Int @id
+  farmacia_id Int
+  perfil String
+  activo Boolean @default(true)
+  usuario Usuario @relation("DispensacionEmpleado",fields:[usuario_id],references:[id],onDelete:NoAction,onUpdate:NoAction)
+  farmacia Usuario @relation("DispensacionFarmacia",fields:[farmacia_id],references:[id],onDelete:NoAction,onUpdate:NoAction)
+  @@map("farmacia_personal_dispensacion")
+}
+
+model DispensacionHabilitacion {
+  id BigInt @id @default(autoincrement())
+  actor_id Int
+  usuario_id Int
+  ambito String
+  permiso String
+  activo Boolean
+  revision String?
+  fecha DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz
+  actor Usuario @relation("DispensacionHabilitador",fields:[actor_id],references:[id],onDelete:NoAction,onUpdate:NoAction)
+  usuario Usuario @relation("DispensacionHabilitado",fields:[usuario_id],references:[id],onDelete:NoAction,onUpdate:NoAction)
+  @@map("dispensacion_habilitaciones")
+}
+
+model DispensacionEtapa {
+  autorizacion_pdf Bytes?
+  autorizacion_nombre String? @db.VarChar(120)
+  autorizacion_actor_id Int?
+  autorizacion_fecha DateTime? @db.Timestamptz
+  autorizacion_actor Usuario? @relation("DispensacionAutorizacionActor",fields:[autorizacion_actor_id],references:[id],onDelete:NoAction,onUpdate:NoAction)
+  solicitud_id Int @id
+  ips_id String @db.VarChar(80)
+  farmacia_id Int?
+  vence_at DateTime @db.Timestamptz
+  estado String
+  autorizadas Json
+  saldo Json
+  plan Json
+  etapa_indice Int @default(0)
+  saldo_etapa Json @default("{}")
+  preparadas Json @default("{}")
+  domiciliario_id Int?
+  visita_activa String? @db.Uuid
+  visita_iniciada Boolean @default(false)
+  solicitud Solicitud @relation(fields:[solicitud_id],references:[id],onDelete:NoAction,onUpdate:NoAction)
+  ips IpsEntidad @relation(fields:[ips_id],references:[id],onDelete:NoAction,onUpdate:NoAction)
+  farmacia Usuario? @relation("DispensacionAsignada",fields:[farmacia_id],references:[id],onDelete:NoAction,onUpdate:NoAction)
+  domiciliario Usuario? @relation("DispensacionVisita",fields:[domiciliario_id],references:[id],onDelete:NoAction,onUpdate:NoAction)
+  eventos DispensacionEvento[]
+  constancias DispensacionConstancia[]
+  receptores DispensacionReceptor[]
+  @@map("dispensaciones_etapas")
+}
+
+model DispensacionEvento {
+  inventario FarmaciaStockEvento[]
+  solicitud_id Int
+  clave String @db.Uuid
+  actor_id Int
+  accion String
+  entrada Json
+  resultado Json
+  fecha DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz
+  expediente DispensacionEtapa @relation(fields:[solicitud_id],references:[solicitud_id],onDelete:NoAction,onUpdate:NoAction)
+  actor Usuario @relation(fields:[actor_id],references:[id],onDelete:NoAction,onUpdate:NoAction)
+  @@id([solicitud_id,clave])
+  @@map("dispensacion_eventos")
+}
+
+model DispensacionConstancia {
+  visita_id String @db.Uuid
+  tipo String
+  solicitud_id Int
+  firmante_id Int
+  version String
+  documento String
+  sha256 String @db.Char(64)
+  fecha DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz
+  expediente DispensacionEtapa @relation(fields:[solicitud_id],references:[solicitud_id],onDelete:NoAction,onUpdate:NoAction)
+  firmante Usuario @relation(fields:[firmante_id],references:[id],onDelete:NoAction,onUpdate:NoAction)
+  @@id([visita_id,tipo])
+  @@map("dispensacion_constancias")
+}
+
+model DispensacionReceptor {
+  visita_id String @id @db.Uuid
+  solicitud_id Int
+  otorgante_id Int
+  receptor_id Int
+  fecha DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz
+  expediente DispensacionEtapa @relation(fields:[solicitud_id],references:[solicitud_id],onDelete:NoAction,onUpdate:NoAction)
+  otorgante Usuario @relation("DispensacionDelegante",fields:[otorgante_id],references:[id],onDelete:NoAction,onUpdate:NoAction)
+  receptor Usuario @relation("DispensacionDelegado",fields:[receptor_id],references:[id],onDelete:NoAction,onUpdate:NoAction)
+  @@map("dispensacion_receptores")
+}
+
+model EpsAcceso {
+  usuario_id Int @id
+  eps_id String @db.VarChar(80)
+  activo Boolean @default(true)
+  revocado_at DateTime? @db.Timestamptz
+  usuario Usuario @relation(fields:[usuario_id],references:[id],onDelete:Restrict)
+  eps EpsEntidad @relation(fields:[eps_id],references:[id],onDelete:Restrict)
+  lecturas EpsLectura[]
+  @@index([eps_id,activo])
+  @@map("eps_accesos")
+}
+model EpsFarmacia {
+  autorizaciones_asignadas EpsAutorizacion[]
+  id Int @id @default(autoincrement())
+  eps_id String @db.VarChar(80)
+  farmacia_id Int
+  activa Boolean @default(true)
+  version Int @default(1)
+  vinculada_at DateTime @default(now()) @db.Timestamptz
+  eps EpsEntidad @relation(fields:[eps_id],references:[id],onDelete:Restrict)
+  farmacia Usuario @relation(fields:[farmacia_id],references:[id],onDelete:Restrict)
+  existencias EpsExistencia[]
+  @@unique([eps_id,farmacia_id])
+  @@map("eps_farmacias")
+}
+model EpsExistencia {
+  id Int @id @default(autoincrement())
+  vinculo_id Int
+  medicamento_id Int
+  stock Int @default(0)
+  minimo Int @default(5)
+  actualizado_at DateTime @default(now()) @updatedAt @db.Timestamptz
+  vinculo EpsFarmacia @relation(fields:[vinculo_id],references:[id],onDelete:Restrict)
+  medicamento Medicamento @relation(fields:[medicamento_id],references:[id],onDelete:Restrict)
+  @@unique([vinculo_id,medicamento_id])
+  @@map("eps_existencias")
+}
+model EpsAutorizacion {
+  farmacia_vinculo_id Int?
+  farmacia_vinculo EpsFarmacia? @relation(fields:[farmacia_vinculo_id],references:[id],onDelete:Restrict)
+  id Int @id @default(autoincrement())
+  eps_id String @db.VarChar(80)
+  afiliado_id String
+  solicitud_id Int?
+  responsable Usuario @relation(fields:[responsable_id],references:[id],onDelete:Restrict,map:"eps_authorization_actor")
+  concepto String @db.VarChar(1000)
+  estado String @default("PENDIENTE") @db.VarChar(20)
+  motivo String @db.VarChar(1000)
+  responsable_id Int
+  version Int @default(1)
+  created_at DateTime @default(now()) @db.Timestamptz
+  updated_at DateTime @default(now()) @updatedAt @db.Timestamptz
+  eps EpsEntidad @relation(fields:[eps_id],references:[id],onDelete:Restrict)
+  afiliado Afiliado @relation(fields:[afiliado_id],references:[id],onDelete:Restrict)
+  solicitud Solicitud? @relation(fields:[solicitud_id],references:[id],onDelete:Restrict)
+  @@index([eps_id,estado,id])
+  @@index([farmacia_vinculo_id,estado,id])
+  @@map("eps_autorizaciones")
+}
+model EpsSeguimiento {
+  responsable Usuario @relation(fields:[responsable_id],references:[id],onDelete:Restrict,map:"eps_followup_actor")
+  id Int @id @default(autoincrement())
+  eps_id String @db.VarChar(80)
+  solicitud_id Int
+  estado String @default("ABIERTA") @db.VarChar(20)
+  motivo String @db.VarChar(1000)
+  responsable_id Int
+  version Int @default(1)
+  updated_at DateTime @default(now()) @updatedAt @db.Timestamptz
+  eps EpsEntidad @relation(fields:[eps_id],references:[id],onDelete:Restrict)
+  solicitud Solicitud @relation(fields:[solicitud_id],references:[id],onDelete:Restrict)
+  @@unique([eps_id,solicitud_id])
+  @@map("eps_seguimientos")
+}
+model EpsEvento {
+  actor Usuario? @relation(fields:[actor_id],references:[id],onDelete:Restrict,map:"eps_event_actor")
+  id Int @id @default(autoincrement())
+  eps_id String @db.VarChar(80)
+  actor_id Int?
+  tipo String @db.VarChar(30)
+  registro_id String @db.VarChar(150)
+  titulo String @db.VarChar(160)
+  detalle Json
+  created_at DateTime @default(now()) @db.Timestamptz
+  eps EpsEntidad @relation(fields:[eps_id],references:[id],onDelete:Restrict)
+  lecturas EpsLectura[]
+  @@index([eps_id,id])
+  @@map("eps_eventos")
+}
+model EpsLectura {
+  evento_id Int
+  usuario_id Int
+  leida_at DateTime @default(now()) @db.Timestamptz
+  evento EpsEvento @relation(fields:[evento_id],references:[id],onDelete:Restrict)
+  acceso EpsAcceso @relation(fields:[usuario_id],references:[usuario_id],onDelete:Restrict)
+  @@id([evento_id,usuario_id])
+  @@map("eps_lecturas")
+}
+
+model EpsNotificacionCompartida {
+  rol_destinatario Int
+  id Int @id @default(autoincrement())
+  usuario_id Int
+  eps_id String @db.VarChar(80)
+  clave String @db.VarChar(160)
+  tipo String @db.VarChar(30)
+  registro_id String @db.VarChar(150)
+  titulo String @db.VarChar(160)
+  created_at DateTime @default(now()) @db.Timestamptz
+  leida_at DateTime? @db.Timestamptz
+  usuario Usuario @relation(fields:[usuario_id],references:[id],onDelete:Restrict)
+  eps EpsEntidad @relation(fields:[eps_id],references:[id],onDelete:Restrict)
+  @@unique([usuario_id,clave])
+  @@index([usuario_id,leida_at,id])
+  @@map("eps_notificaciones_compartidas")
+}

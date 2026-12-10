@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <script src="/api-config.js"></script>
+    <script src="/js/theme.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medicamentos | SaludClick</title>
+
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/medicamentos.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    
+    <link rel="stylesheet" href="/css/theme.css">
+    <link rel="stylesheet" href="/css/administrative.css">
+    <link rel="stylesheet" href="/css/panel-menu.css">
+    <link rel="stylesheet" href="/css/role-dashboard.css">
+    <link rel="stylesheet" href="/css/paciente-catalogo.css">
+    <link rel="stylesheet" href="/css/paciente-panel.css">
+</head>
+
+<body class="medicamentos-page ad-workspace role-dashboard patient-dashboard" data-patient-page="medicamentos"><main class="ad-main mc-main" hidden>
+        <h1 id="tituloCatalogo">Medicamentos</h1>
+        <section class="mc-container mc-catalog" aria-labelledby="tituloDisponibles">
+            <div class="mc-filters" role="search" aria-label="Buscar en el catálogo">
+                <div class="mc-field"><label for="buscadorMedicamentos">Nombre del medicamento</label><input type="search" id="buscadorMedicamentos" placeholder="¿Qué medicamento buscas?" autocomplete="off"></div>
+                <div class="mc-field"><label for="filtroCategoriaMedicamentos">Categoría</label><select id="filtroCategoriaMedicamentos"><option value="">Todas las categorías</option></select></div>
+                <div class="mc-filter-actions">
+                    <button id="buscarMedicamentos" type="button" class="ad-primary">Buscar</button>
+                    <button id="limpiarMedicamentos" type="button">Limpiar</button>
+                </div>
+            </div>
+            <div class="mc-section-heading"><h2 id="tituloDisponibles">Medicamentos registrados</h2><p id="catalogoResultados" role="status" aria-live="polite"></p></div>
+            <p id="catalogoEstado" role="status" aria-live="polite">Cargando catálogo...</p>
+            <button id="reintentarCatalogo" type="button" class="mc-secondary" hidden>Volver a cargar catálogo</button>
+            <div id="catalogoMedicamentos" class="mc-grid" aria-busy="true"></div>
+            <button id="verMasMedicamentos" type="button" class="mc-secondary mc-more" hidden>Ver más medicamentos</button>
+        </section>
+
+
+    <footer class="footer"><div class="container footer-container">
+<div class="footer-col"><div class="logo-footer"><i class="fa-solid fa-heart-pulse"></i><span>SaludClick</span></div><p>Tu bienestar, a un solo clic.</p></div>
+<div class="footer-col"><p><i class="fa-solid fa-location-dot"></i> Medellín - Colombia</p><p><i class="fa-solid fa-shield-halved"></i> Plataforma de demostración</p></div>
+<div class="footer-col"><p>Accesos rápidos</p><div class="redes"><a href="dashboard.html" aria-label="Inicio"><i class="fa-solid fa-house"></i></a><a href="medicamentos.html" aria-label="Medicamentos"><i class="fa-solid fa-pills"></i></a><a href="seguimiento.html" aria-label="Estado del pedido"><i class="fa-solid fa-truck"></i></a><a href="formulas.html" aria-label="Fórmulas"><i class="fa-solid fa-file-medical"></i></a></div></div>
+</div><div class="footer-bottom"><p>© 2026 SaludClick · Todos los derechos reservados.</p></div></footer>
+    </main>
+
+    <script type="module" src="/js/paciente-panel.js"></script>
+    <script type="module" src="../js/medicamentos.js"></script>
+
+</body>
+
+</html>

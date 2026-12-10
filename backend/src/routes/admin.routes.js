@@ -1,0 +1,23 @@
+const router=require('express').Router();
+const {requireAdmin}=require('../middlewares/admin.middleware');
+const {createController}=require('../controllers/administrative.controller');
+router.use(requireAdmin);
+const farmaciaEps = require('../controllers/farmacia-eps.controller');
+router.get('/farmacias/:id/eps',farmaciaEps.administrar);
+router.put('/farmacias/:id/eps',farmaciaEps.vincular);
+// Administración de asignaciones y permisos; no consulta ni revisión clínica.
+const operacionFarmacia=require('../controllers/farmacia-operacion.controller');
+router.post('/farmacias/:farmaciaId/existencias/ingresos',require('../controllers/farmacia-stock.controller').ingresar);
+router.post('/farmacias/solicitudes/:id/asignacion',operacionFarmacia.asignar);
+router.put('/farmacias/:farmaciaId/catalogo-autorizaciones',operacionFarmacia.autorizarCatalogo);
+router.put('/farmacias/rutas-eps/:epsId',operacionFarmacia.ruta);
+router.put('/farmacias/:farmaciaId/identidades/:usuarioId',operacionFarmacia.identidad);
+const handle=name=>(req,res)=>createController()[name](req,res);
+router.get('/cuentas',handle('localUsers'));
+router.post('/cuentas',handle('createUser'));
+router.patch('/cuentas/:id',handle('updateUser'));
+router.delete('/cuentas/:id',(req,res)=>res.status(405).json({ok:false,mensaje:'Las cuentas se desactivan; no se eliminan.'}));
+router.all(['/pacientes','/pacientes/:id'],(req,res)=>res.status(403).json({ok:false,mensaje:'La sección independiente de Pacientes ya no pertenece al panel administrativo. Consulta Usuarios.'}));
+router.all('/pedidos',(req,res)=>res.status(403).json({ok:false,mensaje:'Los pedidos no pertenecen al módulo administrativo.'}));
+router.all('/pedidos/:id',(req,res)=>res.status(403).json({ok:false,mensaje:'Los pedidos no pertenecen al módulo administrativo.'}));
+module.exports=router;

@@ -1,0 +1,123 @@
+.patient-catalog {
+    margin-block: 1.25rem 2rem;
+    color: var(--ad-ink);
+}
+
+.patient-catalog-header {
+    padding: clamp(1rem, 4vw, 2rem);
+    border-radius: 1rem;
+    background: #06382F;
+    color: #FFFFFF;
+}
+
+.patient-catalog-header h1 {
+    margin: 0 0 1rem;
+    color: #FFFFFF;
+    font-size: clamp(1.65rem, 4vw, 2.6rem);
+    line-height: 1.15;
+}
+
+.patient-catalog-search {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: .5rem;
+    max-width: 36rem;
+}
+
+.patient-catalog-search label { grid-column: 1 / -1; }
+.patient-catalog-search input { width: 100%; min-height: 44px; }
+.patient-catalog .patient-catalog-search .ad-primary {
+    background: #006B4F;
+    border-color: #A7D5C4;
+    color: #FFFFFF;
+}
+.patient-catalog .patient-catalog-search .ad-primary:hover { background: #107555; }
+
+.patient-catalog-status {
+    margin: .85rem 0;
+    color: var(--ad-muted);
+}
+
+.patient-catalog-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+    gap: 1rem;
+}
+
+.patient-catalog-grid article {
+    overflow: hidden;
+    border: 1px solid var(--ad-line);
+    border-radius: 1rem;
+    background: var(--ad-card);
+}
+
+.patient-catalog-grid img {
+    display: block;
+    width: 100%;
+    height: 9rem;
+    padding: .75rem;
+    object-fit: contain;
+    background: var(--ad-bg, #F5F7F8);
+}
+
+.patient-catalog-grid article > div {
+    padding: 1rem;
+    overflow-wrap: anywhere;
+}
+
+.patient-catalog-grid h2 {
+    margin: 0;
+    font-size: 1.12rem;
+    line-height: 1.3;
+}
+
+.patient-catalog-grid p { margin: .4rem 0 0; }
+.patient-catalog-presentation { color: var(--ad-green); font-weight: 650; }
+.patient-catalog-pages { display: flex; gap: .6rem; margin-top: 1rem; }
+.patient-catalog .patient-catalog-pages button { border-color: var(--ad-green); }
+
+.patient-dashboard .role-hero .dashboard-user {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.patient-dashboard .role-hero-action { white-space: normal; }
+
+body.patient-dashboard { padding-top: 0; font-family: "Segoe UI", system-ui, sans-serif; }
+.patient-dashboard .ad-main {
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    padding: clamp(.8rem, 1.5vw, 1.5rem) clamp(.8rem, 1.8vw, 2rem) 2rem;
+}
+.patient-dashboard #roleSidebar nav a { display: flex; align-items: center; padding: .55rem .7rem; }
+.patient-dashboard .ad-main > :is(.role-hero, section.ad-card) {
+    margin-block: .85rem;
+    padding: clamp(.85rem, 1.6vw, 1.4rem);
+}
+.patient-dashboard .role-hero .role-hero-icon { font-size: clamp(2rem, 5vw, 4.5rem); }
+.patient-dashboard .dashboard-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: .65rem;
+}
+.patient-dashboard .dashboard-stats .ad-stat { margin: 0; padding: .75rem; }
+.patient-dashboard .dashboard-stats .ad-stat strong { font-variant-numeric: tabular-nums; }
+.patient-dashboard #seguimiento .role-progress { gap: .5rem; margin-block: .65rem; }
+.patient-dashboard #seguimiento .role-progress li { overflow-wrap: normal; text-wrap: pretty; }
+.patient-dashboard .patient-catalog-header { padding: clamp(.9rem, 1.6vw, 1.4rem); }
+.patient-dashboard .patient-catalog-search { max-width: none; }
+.patient-dashboard .patient-catalog-grid { gap: .7rem; }
+.patient-dashboard .patient-catalog-grid article { border-radius: .75rem; box-shadow: 0 2px 8px #173b3106; }
+.patient-dashboard .patient-catalog-grid article > div { padding: .75rem; }
+.patient-dashboard .patient-catalog-grid img { height: 7.5rem; }
+@media (max-width: 520px) {
+    .patient-dashboard .dashboard-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .patient-dashboard .dashboard-stats .ad-stat { min-width: 0; gap: .35rem; }
+}
+
+@media (min-width: 1024px) {
+    .patient-dashboard .ad-main {
+        padding-block: 0 1rem;
+    }
+}

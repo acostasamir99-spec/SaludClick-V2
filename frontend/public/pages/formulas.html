@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mis fórmulas médicas | SaludClick</title>
+  <script src="/api-config.js"></script>
+  <script src="/js/theme.js"></script>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="/css/theme.css">
+  <link rel="stylesheet" href="/css/administrative.css">
+  <link rel="stylesheet" href="/css/panel-menu.css">
+  <link rel="stylesheet" href="/css/role-dashboard.css">
+  <link rel="stylesheet" href="/css/paciente-catalogo.css">
+  <link rel="stylesheet" href="/css/paciente-panel.css">
+</head>
+<body class="ad-workspace role-dashboard patient-dashboard" data-patient-page="formulas">
+  <main class="ad-main" hidden>
+<h1>Mis fórmulas médicas</h1>
+<section class="ad-card">
+  <div class="ad-actions"><a class="ad-button ad-primary" href="pedidos.html#solicitarFormula">Cargar fórmula médica</a><button type="button" id="recargarFormulas">Actualizar</button></div>
+  <div class="patient-filters"><label>Buscar por nombre o número <input id="buscarFormula" type="search"></label><label>Estado <select id="estadoFormula"><option value="">Todos</option></select></label><label>Fecha de carga <input id="fechaFormula" type="date"></label><label>Orden <select id="ordenFormula"><option value="desc">Más recientes</option><option value="asc">Más antiguas</option></select></label></div>
+  <p id="formulaMensaje" role="status"></p>
+</section><div id="listaFormulas" class="patient-list"></div>
+<dialog id="visorFormula" aria-labelledby="visorFormulaTitulo">
+  <h2 id="visorFormulaTitulo"></h2>
+  <div id="visorFormulaContenido"></div>
+  <div class="ad-actions">
+    <a id="visorFormulaAbrir" class="ad-button" target="_blank" rel="noopener">Abrir original en otra pestaña</a>
+    <form method="dialog"><button type="submit" autofocus>Cerrar</button></form>
+  </div>
+</dialog>
+  </main>
+  <script type="module" src="/js/paciente-panel.js"></script>
+  <script type="module" src="/js/formulas.js"></script>
+</body>
+</html>

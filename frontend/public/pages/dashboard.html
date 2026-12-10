@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inicio | SaludClick</title>
+  <script src="/api-config.js"></script>
+  <script src="/js/theme.js"></script>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="/css/theme.css">
+  <link rel="stylesheet" href="/css/administrative.css">
+  <link rel="stylesheet" href="/css/panel-menu.css">
+  <link rel="stylesheet" href="/css/role-dashboard.css">
+  <link rel="stylesheet" href="/css/paciente-catalogo.css">
+  <link rel="stylesheet" href="/css/paciente-panel.css">
+</head>
+<body class="ad-workspace role-dashboard patient-dashboard" data-patient-page="dashboard">
+  <main class="ad-main" hidden>
+<section class="role-hero patient-welcome dashboard-user" aria-labelledby="bienvenida" aria-busy="true">
+  <h1 id="bienvenida">Hola</h1>
+  <p>Tu bienestar, a un solo clic.</p>
+</section>
+<p id="dashboardIdentidadEstado" role="status" hidden></p>
+<section aria-labelledby="resumenPaciente">
+  <h2 id="resumenPaciente">Mi resumen</h2><p id="dashboardEstado" role="status">Cargando información…</p>
+  <div class="ad-grid role-metrics dashboard-stats" aria-busy="true">
+    <article class="ad-card ad-stat"><i class="fa-solid fa-file-medical" aria-hidden="true"></i><span>Fórmulas cargadas</span><strong id="totalFormulas">—</strong></article>
+    <article class="ad-card ad-stat"><i class="fa-solid fa-box" aria-hidden="true"></i><span>Pedidos activos</span><strong id="pedidosActivos">—</strong></article>
+    <article class="ad-card ad-stat"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i><span>Total de pedidos</span><strong id="totalPedidos">—</strong></article>
+  </div>
+</section>
+<section class="ad-card" id="seguimiento">
+  <h2>Seguimiento del último pedido</h2><p id="patientTrackingStatus" role="status"></p><div id="patientTracking"></div>
+  <a class="ad-button" href="seguimiento.html">Ver seguimiento</a>
+</section>
+<section class="ad-card"><h2>Accesos rápidos</h2><div class="patient-quick-links">
+  <a class="ad-button" href="pedidos.html#solicitarFormula"><i class="fa-solid fa-file-medical" aria-hidden="true"></i> Cargar fórmula médica</a>
+  <a class="ad-button" href="formulas.html"><i class="fa-solid fa-folder-open" aria-hidden="true"></i> Mis fórmulas médicas</a>
+  <a class="ad-button" href="historial.html"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i> Historial de pedidos</a>
+  <a class="ad-button" href="medicamentos.html"><i class="fa-solid fa-capsules" aria-hidden="true"></i> Medicamentos</a>
+  <a class="ad-button" href="perfil.html"><i class="fa-solid fa-user" aria-hidden="true"></i> Mi perfil</a>
+  <a class="ad-button" href="ayuda-paciente.html"><i class="fa-solid fa-headset" aria-hidden="true"></i> Centro de ayuda</a>
+</div></section>
+  </main>
+  <script type="module" src="/js/paciente-panel.js"></script>
+  <script type="module" src="/js/dashboard.js"></script>
+</body>
+</html>
