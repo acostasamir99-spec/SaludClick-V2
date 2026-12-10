@@ -280,6 +280,30 @@ function iniciarAutorizaciones(home) {
     let options = [];
     let selectedPatient;
     let accessVersion = 0;
+    const upload = document.getElementById("ipsCargarPdf");
+    const send = form.querySelector('button[type="submit"]');
+    const statusLabels = {
+        DOCUMENTADA: "Autorización enviada", AUTORIZADA: "Autorización aceptada",
+        ASIGNADA: "Medicamentos seleccionados", PREPARADA: "Preparada",
+        EN_REPARTO: "En reparto", PARCIAL: "Entrega parcial"
+    };
+
+    function updateSelection(announce = true) {
+        const option = options.find(row => String(row.id) === select.value);
+        const status = option?.estado_autorizacion;
+        const disabled = !selectedPatient || !select.value || Boolean(status);
+        upload.disabled = send.disabled = form.elements.pdf.disabled = form.elements.vence_at.disabled = disabled;
+        showPatient(option || selectedPatient);
+        if (!announce) return;
+        if (status) {
+            notice.textContent = option.autorizacion_vencida ? "La autorización de este trámite está vencida."
+                : `${statusLabels[status]} en la solicitud #${option.id}.` +
+                    (status === "AUTORIZADA" ? " Si falta la fórmula médica, el paciente puede adjuntarla a este trámite desde Mis pedidos." : "");
+        } else if (selectedPatient) {
+            notice.textContent = select.value ? "Adjunta el PDF y establece su vigencia."
+                : "Selecciona la solicitud que corresponde al PDF.";
+        }
+    }
 
     function showPatient(row) {
         patient.hidden = !row;
@@ -366,14 +390,14 @@ function iniciarAutorizaciones(home) {
             options = datos.opciones.filter(row => row.afiliado_id === selectedPatient?.id);
             if (selectedPatient && !options.length) select.add(new Option("Enviar directamente a la farmacia asignada por la EPS", "directa"));
             for (const row of options) {
-                select.add(new Option(`#${row.id} · ${row.farmacia}`, row.id));
+                const status = row.estado_autorizacion && (row.autorizacion_vencida
+                    ? "Autorización vencida" : statusLabels[row.estado_autorizacion]);
+                select.add(new Option(`#${row.id} · ${row.farmacia}${status ? ` · ${status}` : ""}`, row.id));
             }
             if (selectedPatient && !options.length) select.value = "directa";
-            showPatient(selectedPatient);
             sendFields.disabled = !selectedPatient;
-            notice.textContent = selectedPatient
-                ? (options.length ? "Selecciona la solicitud que corresponde al PDF, adjúntalo y establece su vigencia." : "Adjunta el PDF y establece su vigencia.")
-                : "No hay un paciente con afiliación verificada para esta cédula.";
+            updateSelection();
+            if (!selectedPatient) notice.textContent = "No hay un paciente con afiliación verificada para esta cédula.";
         }
         return true;
     }
@@ -388,6 +412,7 @@ function iniciarAutorizaciones(home) {
             busy = false;
             section.setAttribute("aria-busy", "false");
             for (const button of section.querySelectorAll("button")) button.disabled = false;
+            updateSelection(false);
         }
     }
     search.addEventListener("submit", event => {
@@ -402,14 +427,12 @@ function iniciarAutorizaciones(home) {
         notice.textContent = "Buscando solicitudes…";
         void run(() => load({ buscar }));
     });
-    select.addEventListener("change", () => {
-        showPatient(options.find(row => String(row.id) === select.value) || selectedPatient);
-    });
+    select.addEventListener("change", () => updateSelection());
     older.addEventListener("click",()=>void run(()=>load({antes:page})));
     form.addEventListener("change",()=>{attempt=undefined;});
     form.addEventListener("submit",event=>{
         event.preventDefault();
-        if (sendFields.disabled) return;
+        if (sendFields.disabled || send.disabled) return;
         void run(async()=>{
             const file=form.elements.pdf.files[0];
             if(!file||!file.size||file.size>5242880||!/\.pdf$/i.test(file.name))throw new Error("Selecciona un PDF de hasta 5 MB.");

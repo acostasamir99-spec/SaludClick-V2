@@ -28,7 +28,9 @@ test('IPS encuentra el trámite asignado sin ruta predeterminada y registra una 
             if (sql.includes('FROM ips_accesos')) return rows({ ips_id: 'ips-a', clinico: true });
             if (sql.includes('FROM farmacia_personal_dispensacion')) return rows({ farmacia_id: args[0] });
             if (sql.includes('SELECT DISTINCT s.id,s.fecha')) {
-                return rows(assigned, { ...assigned, id: 11, paciente_id: 8, eps_id: 'eps-b' });
+                assert.match(sql, /d.ips_id=\$1 AND d.farmacia_id=fa.farmacia_id/);
+                return rows({ ...assigned, estado_autorizacion: stage?.estado },
+                    { ...assigned, id: 11, paciente_id: 8, eps_id: 'eps-b' });
             }
             if (sql.includes('FROM farmacia_rutas_eps') || sql.includes('d.autorizacion_fecha,d.autorizacion_nombre')) return rows();
             if (sql.includes('FROM solicitudes WHERE id=$1 FOR UPDATE')) return rows({ id: args[0], usuario_id: 2, estado: 'PENDIENTE' });
@@ -79,4 +81,9 @@ test('IPS encuentra el trámite asignado sin ruta predeterminada y registra una 
     const pharmacy = id => ({ id, rol_id: 3, sv: 1 });
     assert.deepEqual((await service.autorizacionPdf(pharmacy(3), assigned.id)).contenido, content);
     await assert.rejects(service.autorizacionPdf(pharmacy(6), assigned.id), { status: 403 });
+    stage.estado = 'AUTORIZADA';
+    const accepted = await service.autorizacionesIps(ips, { buscar: patient.documento });
+    assert.equal(accepted.opciones[0].id, assigned.id);
+    assert.equal(accepted.opciones[0].estado_autorizacion, 'AUTORIZADA');
+    await assert.rejects(send(2, randomUUID()), { status: 409 });
 });

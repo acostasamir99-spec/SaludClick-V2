@@ -384,9 +384,14 @@ function createDispensacion(pool, { sendMail } = {}) {
             const member=await miembroIps(db,actor.id);
             if(!member?.clinico)fail("Se requiere una vinculación clínica activa.",403);
             const candidatas=buscar?(await db.query(`SELECT DISTINCT s.id,s.fecha,u.id AS paciente_id,a.afiliado_id,a.eps_id,u.nombre,u.apellido,u.cedula,u.tipo_documento,
-                concat_ws(' ',f.nombre,f.apellido) farmacia ${solicitudesAutorizables}
-                WHERE ${ambitoAutorizacion} AND NOT EXISTS
-                (SELECT 1 FROM dispensaciones_etapas d WHERE d.solicitud_id=s.id)
+                concat_ws(' ',f.nombre,f.apellido) farmacia,d.estado AS estado_autorizacion,
+                d.vence_at<=clock_timestamp() AS autorizacion_vencida ${solicitudesAutorizables}
+                LEFT JOIN dispensaciones_etapas d ON d.solicitud_id=s.id
+                WHERE ${ambitoAutorizacion} AND (d.solicitud_id IS NULL OR (
+                    d.ips_id=$1 AND d.farmacia_id=fa.farmacia_id AND d.autorizacion_actor_id IS NOT NULL
+                    AND d.estado IN ('DOCUMENTADA','AUTORIZADA','ASIGNADA','PREPARADA','EN_REPARTO','PARCIAL')
+                    AND NOT EXISTS (SELECT 1 FROM dispensacion_eventos ev WHERE ev.solicitud_id=s.id
+                        AND ev.accion='AUTORIZACION_VINCULADA_A_FORMULA')))
                 AND btrim(u.cedula)=$2
                 ORDER BY s.id DESC LIMIT 50`,[member.ips_id,buscar])).rows:[];
             const afiliados=buscar?await autorizacionesAfiliado.afiliados(db,member.ips_id,buscar,candidatas):[];
