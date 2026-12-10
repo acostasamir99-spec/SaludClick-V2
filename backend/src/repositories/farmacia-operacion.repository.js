@@ -323,24 +323,30 @@ function createRepository(db = require('../config/database'), notificationsEnabl
                 new Date(authorization.vence_at)<=new Date()||pdf.length>5242880||
                 !await require('../validators/vitalix-identidad.validator').validateContent(Buffer.from(pdf)))
                 throw fallo(409,'AUTORIZACION_NO_VIGENTE','La autorización IPS no es auténtica, no está vigente o no corresponde a esta farmacia.');
-            const prescritos=new Map(p.detalles.map(item=>[item.medicamento.id,item.cantidad]));
-            if(!p.solo_formula&&items.some(item=>!prescritos.has(item.medicamentoId)||item.cantidad>prescritos.get(item.medicamentoId)))
-                throw fallo(409,'CANTIDADES_NO_AUTORIZADAS','Los medicamentos y cantidades deben estar cubiertos por la fórmula del paciente.');
-            const {rows: stock}=await c.query(`SELECT m.id,m.precio,m.stock::int AS libre
+            const {rows: stock}=await c.query(`SELECT m.id,m.precio,m.stock::int AS libre,m.unidades_por_caja
               FROM medicamentos m WHERE m.id=ANY($1::int[]) AND m.estado='DISPONIBLE'
               AND m.precio IS NOT NULL ORDER BY m.id FOR SHARE`,[items.map(item=>item.medicamentoId)]);
             const disponibles=new Map(stock.map(row=>[row.id,row]));
-            for(const item of items){
-                if((disponibles.get(item.medicamentoId)?.libre??0)<item.cantidad)
+            const unidades=items.map(({medicamentoId,cantidad,formato})=>{
+                const medicamento=disponibles.get(medicamentoId);
+                const factor=formato==='caja' ? medicamento?.unidades_por_caja : 1;
+                if(formato==='caja' && medicamento && (!Number.isSafeInteger(factor) || factor<1))
+                    throw fallo(409,'CAJA_NO_CONFIGURADA','El medicamento no tiene unidades por caja configuradas.');
+                const total=cantidad*(factor ?? 1);
+                if(total>100000 || (medicamento?.libre??0)<total)
                     throw fallo(409,'STOCK_CATALOGO_INSUFICIENTE','Un medicamento no tiene existencias suficientes en el catálogo.');
-            }
+                return {medicamentoId,cantidad:total};
+            });
+            const prescritos=new Map(p.detalles.map(item=>[item.medicamento.id,item.cantidad]));
+            if(!p.solo_formula&&unidades.some(item=>!prescritos.has(item.medicamentoId)||item.cantidad>prescritos.get(item.medicamentoId)))
+                throw fallo(409,'CANTIDADES_NO_AUTORIZADAS','Los medicamentos y cantidades deben estar cubiertos por la fórmula del paciente.');
             await c.query('DELETE FROM detalle_solicitud WHERE solicitud_id=$1',[id]);
-            for(const {medicamentoId,cantidad} of items){
+            for(const {medicamentoId,cantidad} of unidades){
                 const precio=disponibles.get(medicamentoId).precio;
                 await c.query(`INSERT INTO detalle_solicitud(solicitud_id,medicamento_id,cantidad,precio,subtotal)
                     VALUES($1,$2,$3,$4::numeric,$4::numeric*$3::int)`,[id,medicamentoId,cantidad,precio]);
             }
-            const cantidades=Object.fromEntries(items.map(item=>[item.medicamentoId,item.cantidad]));
+            const cantidades=Object.fromEntries(unidades.map(item=>[item.medicamentoId,item.cantidad]));
             const accepted=await c.query(`UPDATE dispensaciones_etapas SET estado='ASIGNADA',autorizadas=$2::jsonb,
                 saldo=$2::jsonb,plan=$3::jsonb,etapa_indice=0,saldo_etapa=$2::jsonb,preparadas='{}'::jsonb
                 WHERE solicitud_id=$1 AND farmacia_id=$4 AND estado='AUTORIZADA'

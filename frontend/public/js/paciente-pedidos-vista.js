@@ -143,9 +143,10 @@ if (pacienteAutorizado()) {
             const {pedidos} = await apiFetch('/api/pedidos');
             if (!Array.isArray(pedidos)) throw new Error('El servidor no devolvió los pedidos.');
             const next = [...new Map(pedidos.map(order => [order.id, order])).values()];
-            if (!background || JSON.stringify(next) !== JSON.stringify(orders)) {
+            if (!background || (!list.contains(document.activeElement) &&
+                (status.dataset.state === 'error' || JSON.stringify(next) !== JSON.stringify(orders)))) {
                 orders = next;
-                if (!background || !list.contains(document.activeElement)) render();
+                render();
             }
         } catch (error) {
             status.dataset.state = 'error';

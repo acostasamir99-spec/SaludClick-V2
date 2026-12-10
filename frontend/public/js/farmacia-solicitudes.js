@@ -358,10 +358,9 @@ export function initFarmaciaSolicitudes({ root = document, request = apiFetch, i
         const results = node('div', '');
         const list = node('ul', '');
         const feedback = node('p', ''); feedback.setAttribute('role', 'status');
-        const save = node('button', 'Enviar pedido'); save.type = 'button';
-        const { courier, address, loadCouriers } = courierFields(editor, order, feedback, updateSend);
+        const save = node('button', 'Guardar medicamentos'); save.type = 'button';
         function updateSend() {
-            save.toggleAttribute('data-awaiting-authorization', chosen.size === 0 || !courier.value);
+            save.toggleAttribute('data-awaiting-authorization', chosen.size === 0);
             controls();
         }
         const chosen = itemDrafts.get(order.id) ||
@@ -378,17 +377,25 @@ export function initFarmaciaSolicitudes({ root = document, request = apiFetch, i
             for (const [id, item] of chosen) {
                 const line = node('li', '');
                 const label = node('label', item.nombre + ' ');
-                const quantity = node('input', ''); quantity.type = 'number'; quantity.min = '1'; quantity.max = String(Math.min(99,item.stockDisponible ?? 99)); quantity.value = item.cantidad;
+                const quantity = node('input', ''); quantity.type = 'number'; quantity.min = '1'; quantity.value = item.cantidad;
                 quantity.addEventListener('input', () => { item.cantidad = quantity.valueAsNumber; keepDraft(); });
                 label.append(quantity);
                 const formato = node('select', '');
-                formato.setAttribute('aria-label', 'Presentación de referencia para ' + item.nombre);
+                formato.setAttribute('aria-label', 'Presentación para ' + item.nombre);
                 for (const [value, text] of [['unidad', 'Unidad'], ['caja', 'Caja']]) {
-                    const option = node('option', text); option.value = value; formato.append(option);
+                    const option = node('option', text); option.value = value;
+                    option.disabled = value === 'caja' && !item.unidadesPorCaja;
+                    formato.append(option);
                 }
                 formato.value = item.formato ?? 'unidad';
+                const updateMaximum = () => {
+                    const factor = formato.value === 'caja' ? item.unidadesPorCaja : 1;
+                    quantity.max = String(Math.min(99, Math.floor((item.stockDisponible ?? 99) / factor)));
+                };
+                updateMaximum();
                 formato.addEventListener('change', () => {
                     item.formato = formato.value;
+                    updateMaximum();
                     keepDraft();
                 });
                 const remove = node('button', 'Quitar'); remove.type = 'button';
@@ -405,7 +412,13 @@ export function initFarmaciaSolicitudes({ root = document, request = apiFetch, i
             for (const med of medicamentos) {
                 const id = Number(med.id);
                 const stockDisponible = med.estado === 'DISPONIBLE' ? Number(med.stock) || 0 : 0;
-                if (chosen.has(id)) chosen.get(id).stockDisponible = stockDisponible;
+                const unidadesPorCaja = Number.isSafeInteger(med.unidades_por_caja) && med.unidades_por_caja > 0
+                    ? med.unidades_por_caja : null;
+                if (chosen.has(id)) {
+                    const item = chosen.get(id);
+                    Object.assign(item, {stockDisponible, unidadesPorCaja});
+                    if (!unidadesPorCaja) item.formato = 'unidad';
+                }
                 const row = node('div', '');
                 row.append(node('span', [med.nombre, med.presentacion, stockDisponible > 0 ? `${stockDisponible} disponibles` : 'Sin existencias'].filter(Boolean).join(' · ') + ' '));
                 const add = node('button', 'Agregar'); add.type = 'button';
@@ -418,7 +431,7 @@ export function initFarmaciaSolicitudes({ root = document, request = apiFetch, i
                         feedback.textContent = 'El pedido admite hasta 50 medicamentos.';
                         return;
                     }
-                    chosen.set(id, {nombre:med.nombre,cantidad:1,stockDisponible});
+                    chosen.set(id, {nombre:med.nombre,cantidad:1,stockDisponible,unidadesPorCaja});
                     keepDraft();
                     render();
                 });
@@ -467,25 +480,19 @@ export function initFarmaciaSolicitudes({ root = document, request = apiFetch, i
         editor.addEventListener('submit', event => { event.preventDefault(); clearTimeout(lookupTimer); void searchInventory(); });
         lookup.addEventListener('input', () => { lookupSequence++; clearTimeout(lookupTimer); lookupTimer = setTimeout(() => void searchInventory(), 180); });
         save.addEventListener('click', async () => {
-            if (writing || stale || !courier.reportValidity() || !address.reportValidity()) return;
+            if (writing || stale || !editor.reportValidity()) return;
             const selected = [...chosen];
-            const items = selected.map(([medicamentoId,{cantidad}]) => ({medicamentoId,cantidad}));
-            if (!items.length || items.length > 50 || selected.some(([,item])=>!Number.isInteger(item.cantidad)||item.cantidad<1||item.cantidad>Math.min(99,item.stockDisponible??99))) {
-                feedback.textContent = 'Selecciona de 1 a 50 medicamentos y registra cantidades enteras dentro de las existencias disponibles, con un máximo de 99 por medicamento.'; return;
-            }
-            const delivery = { domiciliario_id: Number(courier.value), direccion: address.value.trim() };
-            if (!delivery.direccion) { feedback.textContent = 'Registra la dirección de entrega.'; return; }
+            const items = selected.map(([medicamentoId,{cantidad,formato}]) => ({medicamentoId,cantidad,formato}));
+            if (!items.length) return;
             writing = true; controls();
             try {
                 await request(`/api/farmacia/pedidos/${order.id}/estado`, {
                     method:'PATCH',body:JSON.stringify({items,version:order.version,autorizacionConfirmada:true})
                 });
                 itemDrafts.delete(order.id);
-                await sendStage(order.id, 'PREPARAR', { cantidades: Object.fromEntries(items.map(item => [item.medicamentoId, item.cantidad])) });
-                await sendStage(order.id, 'ASIGNAR_VISITA', delivery);
                 if (detail.open && detailId === order.id) await openDetail(order.id);
                 await load();
-                say('Pedido enviado al domiciliario.');
+                say('Medicamentos guardados. El pedido está listo para preparar.');
             } catch (error) {
                 const current = await request(`/api/farmacia/pedidos/${order.id}`).catch(() => null);
                 if (current?.pedido.estado_dispensacion && current.pedido.estado_dispensacion !== order.estado_dispensacion) {
@@ -504,7 +511,6 @@ export function initFarmaciaSolicitudes({ root = document, request = apiFetch, i
         editor.append(save, feedback);
         container.append(editor);
         render();
-        void loadCouriers();
     }
     function sendStage(id, action, body, key = crypto.randomUUID()) {
         return request(`/api/dispensacion/solicitudes/${id}/etapas/${action}`, {

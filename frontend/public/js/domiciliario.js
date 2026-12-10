@@ -179,7 +179,7 @@ if (checkAuthGuard()) {
             if (!expired && !visita.puede_finalizar) card.append(element("p", "Pendiente de confirmación del paciente."));
             card.append(actions, resultadoAlternativo(visita));
         } else {
-            if (!expired) actions.append(button("Iniciar entrega", event =>
+            if (!expired) actions.append(button("Aceptar e iniciar entrega", event =>
                 accionDeVisita(visita, "INICIAR_VISITA", {}, event.currentTarget), "ad-primary"));
             card.append(actions);
         }

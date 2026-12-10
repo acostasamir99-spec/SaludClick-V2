@@ -11,7 +11,7 @@ const baseSelect = { id: true, nombre: true, descripcion: true, codigo_fuente: t
     stock_minimo: true, requiere_formula: true, categoria: { select: { nombre: true } } };
 const catalogoSelect = { ...baseSelect, descripcion: true, nombre_generico: true,
     principio_activo: true, concentracion: true, forma_farmaceutica: true, via_administracion: true,
-    registro_sanitario: true, estado_registro_invima: true, catalogo_verificado: true };
+    registro_sanitario: true, estado_registro_invima: true, catalogo_verificado: true, unidades_por_caja: true };
 const detailSelect = { ...catalogoSelect, categoria_id: true, cum: true, ium: true, titular_registro: true,
     modalidad_comercializacion: true, created_at: true, updated_at: true };
 

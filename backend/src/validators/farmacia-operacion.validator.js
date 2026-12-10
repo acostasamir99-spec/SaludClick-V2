@@ -38,10 +38,10 @@ function itemsFormula(body) {
     objeto(body,['items','version','autorizacionConfirmada']);
     if(body.autorizacionConfirmada!==true||!Array.isArray(body.items)||body.items.length>50)throw bad();
     const items=body.items.map(item=>{
-        objeto(item,['medicamentoId','cantidad']);
+        objeto(item,['medicamentoId','cantidad','formato']);
         const cantidad=entero(item.cantidad);
-        if(cantidad>99)throw bad();
-        return {medicamentoId:entero(item.medicamentoId),cantidad};
+        if(cantidad>99 || (item.formato!==undefined && !['unidad','caja'].includes(item.formato)))throw bad();
+        return {medicamentoId:entero(item.medicamentoId),cantidad,...(item.formato && {formato:item.formato})};
     }).sort((a,b)=>a.medicamentoId-b.medicamentoId);
     if(new Set(items.map(item=>item.medicamentoId)).size!==items.length)throw bad();
     return {items,version:entero(body.version)};
