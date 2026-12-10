@@ -17,13 +17,15 @@ async function lock(db, eps, affiliate) {
         [JSON.stringify(['ips-autorizacion', eps, affiliate])]);
 }
 
-async function afiliados(db, ipsId, document) {
+async function afiliados(db, ipsId, document, opciones = []) {
     const { rows } = await db.query(`SELECT r.eps_id,r.farmacia_id ${rutas} AND i.id=$1`, [ipsId]);
-    if (!rows.length) return [];
+    if (!rows.length && !opciones.length) return [];
     const { afiliados: original } = await require('./afiliados-origen.repository').leer();
     return original.filter(a => a.documento === document && clave(a.tipo_documento,a.documento) &&
-        a.estado?.trim().toLowerCase() === 'activo' && rows.some(r => r.eps_id === a.eps_id))
-        .map(a => ({id:a.id,nombre:a.nombres,apellido:a.apellidos,cedula:a.documento,tipo_documento:a.tipo_documento}));
+        a.estado?.trim().toLowerCase() === 'activo' && (rows.some(r => r.eps_id === a.eps_id) ||
+            opciones.some(o => o.eps_id === a.eps_id && o.afiliado_id === a.id &&
+                clave(o.tipo_documento, o.cedula) === clave(a.tipo_documento, a.documento))))
+        .map(a => ({id:a.id,eps_id:a.eps_id,nombre:a.nombres,apellido:a.apellidos,cedula:a.documento,tipo_documento:a.tipo_documento}));
 }
 
 async function emitir(db, actor, ips, affiliate, key, data, hash) {

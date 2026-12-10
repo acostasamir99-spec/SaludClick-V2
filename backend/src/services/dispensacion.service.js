@@ -383,13 +383,18 @@ function createDispensacion(pool, { sendMail } = {}) {
             if(await actorVigente(db,actor)!==4)fail("Operación no autorizada.",403);
             const member=await miembroIps(db,actor.id);
             if(!member?.clinico)fail("Se requiere una vinculación clínica activa.",403);
-            const pacientes=buscar?await autorizacionesAfiliado.afiliados(db,member.ips_id,buscar):[];
-            const opciones=buscar?(await db.query(`SELECT DISTINCT s.id,s.fecha,u.id AS paciente_id,a.afiliado_id,u.nombre,u.apellido,u.cedula,u.tipo_documento,
+            const candidatas=buscar?(await db.query(`SELECT DISTINCT s.id,s.fecha,u.id AS paciente_id,a.afiliado_id,a.eps_id,u.nombre,u.apellido,u.cedula,u.tipo_documento,
                 concat_ws(' ',f.nombre,f.apellido) farmacia ${solicitudesAutorizables}
                 WHERE ${ambitoAutorizacion} AND NOT EXISTS
                 (SELECT 1 FROM dispensaciones_etapas d WHERE d.solicitud_id=s.id)
                 AND btrim(u.cedula)=$2
                 ORDER BY s.id DESC LIMIT 50`,[member.ips_id,buscar])).rows:[];
+            const afiliados=buscar?await autorizacionesAfiliado.afiliados(db,member.ips_id,buscar,candidatas):[];
+            const claveIdentidad=require("./farmacia-identidad.rules").clave;
+            const opciones=candidatas.filter(o=>afiliados.some(a=>a.id===o.afiliado_id && a.eps_id===o.eps_id &&
+                claveIdentidad(a.tipo_documento,a.cedula)===claveIdentidad(o.tipo_documento,o.cedula)))
+                .map(({eps_id,...opcion})=>opcion);
+            const pacientes=afiliados.map(({eps_id,...paciente})=>paciente);
             const historial=(await db.query(`SELECT d.solicitud_id,d.autorizacion_fecha,d.autorizacion_nombre,d.estado,
                 concat_ws(' ',u.nombre,u.apellido) paciente,u.cedula,u.tipo_documento,
                 concat_ws(' ',f.nombre,f.apellido) farmacia,concat_ws(' ',r.nombre,r.apellido) responsable
