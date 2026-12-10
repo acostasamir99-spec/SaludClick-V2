@@ -74,7 +74,16 @@ async function userList(){
 }
 function bindUsers(){
     $('newUser').addEventListener('click',()=>openUser());
-    document.querySelectorAll('[data-user]').forEach(b=>b.addEventListener('click',()=>openUser(users.find(u=>u.id===Number(b.dataset.user)))));
+    document.querySelectorAll('[data-user]').forEach(b=>b.addEventListener('click',()=>run(async()=>{
+        const id=Number(b.dataset.user);
+        const record=users.find(u=>u.id===id);
+        if(!record)return;
+        if(Number(record.rol_id)===5 || !Number(record.rol_id)){
+            const {usuario}=await api('/usuarios/'+id);
+            if(usuario?.id!==id || Number(usuario.rol_id)===1)throw new Error('La cuenta ya no está disponible para editar.');
+            openUser(usuario);
+        }else openUser(record);
+    },b)));
     document.querySelectorAll('[data-user-detail]').forEach(b=>b.addEventListener('click',()=>run(()=>userDetail(b.dataset.userDetail),b)));
 }
 function fieldsAlta(form) {
@@ -96,10 +105,21 @@ function fieldsAlta(form) {
         ? 'Deja la contraseña vacía para conservarla.'
         : 'La cuenta quedará activa. Los permisos operativos se habilitan desde sus secciones habituales.';
 }
+let editingUser;
 function openUser(user){
+    editingUser=user;
     const form=$('userForm');form.reset();$('userFormNotice').textContent='';
-    for(const key of ['id','nombre','apellido','correo','cedula','telefono','ciudad','rol_id','estado']) if(user&&form.elements[key]) form.elements[key].value=user[key]??'';
+    for(const key of ['id','nombre','apellido','correo','cedula','telefono','ciudad','estado']) if(user&&form.elements[key]) form.elements[key].value=user[key]??'';
+    const roleField=form.elements.rol_id;
+    if(user){
+        const current=String(user.rol_id??'');
+        if(current==='5' && ![...roleField.options].some(option=>option.value===current)){
+            roleField.add(new Option(role(5),current));
+        }
+        roleField.value=current;
+    }
     if(user&&!user.estado){form.elements.estado.value='INACTIVO';$('userFormNotice').textContent='Esta cuenta no tiene estado definido. Revisa su habilitación antes de guardar.';}
+    if(user&&!roleField.value)$('userFormNotice').textContent='La cuenta no tiene un rol reconocido. Consulta sus datos antes de guardar.';
     fieldsAlta(form);
     $('userDialogTitle').textContent=user?'Editar cuenta':'Crear usuario';$('userDialog').showModal();
 }
@@ -171,7 +191,7 @@ async function start(){
                 if (Object.hasOwn(data, 'rol_id')) data.rol_id = Number(data.rol_id);
                 if (!data.cedula) delete data.cedula;
                 if (!data.password) delete data.password;
-                const old = users.find(u => u.id === Number(id));
+                const old = editingUser;
                 if (old && ((data.rol_id && data.rol_id !== old.rol_id) || data.estado !== old.estado) &&
                     !confirm('El cambio de rol o estado revoca las sesiones. ¿Deseas continuar?')) return;
             }

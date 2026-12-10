@@ -35,6 +35,7 @@ test('Administración asigna credenciales bcrypt para los cinco roles y conserva
         CREATE TABLE afiliado_cuentas_origen(usuario_id int PRIMARY KEY, afiliado_id text, eps_id text, verificado_por int);
         CREATE TABLE farmacia_autorizacion_eventos(id serial PRIMARY KEY, actor_id int, farmacia_id int, tipo text, detalle jsonb);
         CREATE TABLE tokens_recuperacion(id serial PRIMARY KEY, usuario_id int, expira_en timestamp);
+        CREATE TABLE dispensaciones_etapas(solicitud_id int PRIMARY KEY, domiciliario_id int, farmacia_id int);
         INSERT INTO usuarios(id,nombre,apellido,correo,rol_id,estado,password,alta_diferenciada) VALUES
             (1,'Admin','Inicial','admin@example.test',1,'ACTIVO','fixture',false),
             (3,'Farmacia','Inicial','farmacia@example.test',3,'ACTIVO','fixture',false),
@@ -80,6 +81,25 @@ test('Administración asigna credenciales bcrypt para los cinco roles y conserva
     }
 
     const password = 'Temporal-' + randomUUID();
+    const existingPassword = 'Existente-' + randomUUID();
+    const existingHash = await bcrypt.hash(existingPassword,12);
+    await query(`INSERT INTO usuarios(id,nombre,apellido,correo,rol_id,estado,password)
+        VALUES (6,'Domiciliario','Existente','Existente@Example.Test',5,'ACTIVO',$1)`, [existingHash]);
+    await db.exec(`
+        INSERT INTO farmacia_personal_dispensacion VALUES (6,3,true,'DOMICILIARIO');
+        INSERT INTO dispensaciones_etapas VALUES (25,6,3);
+    `);
+    const existing = await repo.userDetail(6);
+    const directory = require('../src/services/administrative-directory.service').unifiedRows([existing],[]);
+    const session = await login({correo:'existente@example.test',password:existingPassword});
+    assert.equal(session.usuario.id,directory.rows[0].id);
+    assert.equal(session.usuario.rol,directory.rows[0].rol_id);
+    assert.equal(await gate(session.token),200);
+    await assert.rejects(login({correo:'existente@example.test',password:'incorrecta'}));
+    assert.deepEqual((await query('SELECT password,rol_id FROM usuarios WHERE id=6')).rows[0],
+        {password:existingHash,rol_id:5});
+    assert.deepEqual((await query('SELECT solicitud_id,domiciliario_id,farmacia_id FROM dispensaciones_etapas')).rows,
+        [{solicitud_id:25,domiciliario_id:6,farmacia_id:3}]);
     let courier;
     for (const [index,tipo_alta] of ['ADMINISTRADOR','PACIENTE','FARMACIA','IPS','DOMICILIARIO'].entries()) {
         const correo=tipo_alta.toLowerCase()+'-nuevo@example.test';
