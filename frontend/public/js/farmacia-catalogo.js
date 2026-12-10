@@ -24,7 +24,7 @@ export async function initFarmaciaCatalogo() {
     const field = name => form.elements.namedItem(name);
     const inventarioPropio = get('farmaciaApp').dataset.inventarioPropio === 'true';
     field('stock').disabled = inventarioPropio;
-    const inputs = ['nombre', 'descripcion', 'presentacion', 'categoria_id', 'stock', 'stock_minimo'];
+    const inputs = ['nombre', 'descripcion', 'presentacion', 'categoria_id', 'unidades_por_caja', 'stock', 'stock_minimo'];
     let rights = { puedeCrear: false, ambitos: [], categorias: [] };
     let editing = null;
     let busy = false;
@@ -80,7 +80,7 @@ export async function initFarmaciaCatalogo() {
         form.reset();
         show(inventarioPropio ? 'Las existencias propias se registran desde Inventario.' : '');
         const originalImage = med?.imagen || '';
-        editing = med ? { id: med.id, version: scope.version, originalImage, stock: med.stock } : null;
+        editing = med ? { id: med.id, version: scope.version, originalImage, stock: med.stock, unidadesPorCaja: med.unidades_por_caja } : null;
         get('farmaciaMedicamentoTitle').textContent = med ? 'Editar medicamento' : 'Agregar medicamento';
         for (const name of inputs) {
             if (med?.[name] != null) field(name).value = name === 'categoria_id' ? (med.categoria?.id ?? med[name]) : med[name];
@@ -162,6 +162,9 @@ export async function initFarmaciaCatalogo() {
         const body = Object.fromEntries(['nombre', 'descripcion', 'presentacion', 'estado'].map(name => [name, field(name).value.trim()]));
         if (!field('presentacion').required && !body.presentacion) body.presentacion = null;
         body.categoria_id = Number(field('categoria_id').value);
+        const cantidad = field('unidades_por_caja');
+        const unidadesPorCaja = cantidad.value === '' ? null : cantidad.valueAsNumber;
+        if (unidadesPorCaja !== (editing?.unidadesPorCaja ?? null)) body.unidades_por_caja = unidadesPorCaja;
         const stock = field('stock').valueAsNumber;
         const stockMinimo = field('stock_minimo').valueAsNumber;
         body.stock_minimo = stockMinimo;

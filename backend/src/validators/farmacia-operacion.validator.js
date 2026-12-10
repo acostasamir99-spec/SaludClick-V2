@@ -55,7 +55,7 @@ function imagen(value) {
     return url.href;
 }
 function medicamento(body, editar=false) {
-    objeto(body,['nombre','descripcion','presentacion','imagen','foto','categoria_id','precio','estado','stock','stock_minimo',...(editar?['version','stockEsperado']:[])]);
+    objeto(body,['nombre','descripcion','presentacion','imagen','foto','categoria_id','precio','estado','unidades_por_caja','stock','stock_minimo',...(editar?['version','stockEsperado']:[])]);
     const data={nombre:texto(body.nombre,150,true),descripcion:texto(body.descripcion,2000,true),presentacion:editar && body.presentacion===null ? null : texto(body.presentacion,180,true),categoria_id:entero(body.categoria_id),estado:body.estado};
     if(Object.hasOwn(body,'foto')){
         if(body.imagen)throw bad();
@@ -65,6 +65,12 @@ function medicamento(body, editar=false) {
     if(Object.hasOwn(body,'precio')){
         if(typeof body.precio!=='number'||!Number.isFinite(body.precio)||body.precio<0||body.precio>99999999.99||Math.abs(Math.round(body.precio*100)-body.precio*100)>0.00001)throw bad();
         data.precio=body.precio;
+    }
+    if(Object.hasOwn(body,'unidades_por_caja')){
+        const cantidad=body.unidades_por_caja;
+        if(cantidad!==null&&(!Number.isSafeInteger(cantidad)||cantidad<1||cantidad>2147483647))
+            throw fallo(400,'UNIDADES_POR_CAJA_INVALIDAS','La cantidad de unidades por caja debe ser un entero mayor que cero.');
+        data.unidades_por_caja=cantidad;
     }
     for(const key of ['stock','stock_minimo','stockEsperado']){
         if(!Object.hasOwn(body,key))continue;

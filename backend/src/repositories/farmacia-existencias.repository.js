@@ -12,7 +12,7 @@ const baseSelect = { id: true, nombre: true, descripcion: true, codigo_fuente: t
 const catalogoSelect = { ...baseSelect, descripcion: true, nombre_generico: true,
     principio_activo: true, concentracion: true, forma_farmaceutica: true, via_administracion: true,
     registro_sanitario: true, estado_registro_invima: true, catalogo_verificado: true };
-const detailSelect = { ...catalogoSelect, categoria_id: true, cum: true, ium: true, titular_registro: true,
+const detailSelect = { ...catalogoSelect, categoria_id: true, unidades_por_caja: true, cum: true, ium: true, titular_registro: true,
     modalidad_comercializacion: true, created_at: true, updated_at: true };
 
 function whereFor({ buscar, disponibilidad, formula }) {
