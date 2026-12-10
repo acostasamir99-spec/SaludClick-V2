@@ -38,7 +38,7 @@ function createController({ service } = {}) {
       const data = await s[name](r.eps, r.query);
       return name === 'dashboard' ? { estadisticas: data } : data;
     });
-  c.acceso = wrap(async () => ({ mensaje: 'Acceso autorizado al panel EPS.' }));
+  c.acceso = wrap(async () => ({ mensaje: 'Acceso autorizado al panel IPS.' }));
   c.crearAfiliado = wrap(
     async (s, r) => ({ afiliado: await s.guardarAfiliado(r.eps, null, r.body) }),
     201,

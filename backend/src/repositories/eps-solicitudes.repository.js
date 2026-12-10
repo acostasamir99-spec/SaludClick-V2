@@ -44,7 +44,7 @@ function crearRepositorio({ db, leerOrigen = leerAutorizados } = {}) {
                   AND u.rol_id = 2 AND u.estado = 'ACTIVO'`, [eps.id]);
             const { pacientes, total, afiliados } = await leerOrigen(String(eps.id), { take: MAX_AFILIADOS + 1, estadisticas });
             if (total > MAX_AFILIADOS || pacientes.length !== total) {
-                throw new Error('No se pudo comprobar el conjunto de afiliados activos de la EPS.');
+                throw new Error('No se pudo comprobar el conjunto de afiliados activos de la IPS.');
             }
             const idsOriginales = new Set(autorizados(pacientes, cuentas));
             const usuariosAcreditados = cuentas

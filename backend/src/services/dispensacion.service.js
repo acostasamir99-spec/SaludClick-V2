@@ -250,7 +250,7 @@ function createDispensacion(pool, { sendMail } = {}) {
         const nit = text(input.nit, "NIT", 30);
         if (typeof input.activa !== "boolean" || (input.eps_id !== undefined && typeof input.convenio_activo !== "boolean") ||
             (input.eps_id === undefined && input.convenio_activo !== undefined)) fail("Configuración institucional inválida.");
-        const eps = input.eps_id === undefined ? null : text(input.eps_id, "EPS", 80);
+        const eps = input.eps_id === undefined ? null : text(input.eps_id, "IPS asignada", 80);
         return tx(async db => {
             if (await actorVigente(db, actor) !== 1) fail("Operación no autorizada.", 403);
             const institution = await one(db, `INSERT INTO ips_entidades (id,nombre,nit,activa) VALUES ($1,$2,$3,$4)
@@ -641,7 +641,7 @@ function createDispensacion(pool, { sendMail } = {}) {
                 WHERE ef.farmacia_id=$1 AND ef.activa AND EXISTS(
                     SELECT 1 FROM ips_eps ie JOIN ips_entidades ips ON ips.id=ie.ips_id AND ips.activa
                     WHERE ie.eps_id=ef.eps_id AND ie.activa)`,[member.farmacia_id]);
-            if(routes.rows.length!==1)fail("La farmacia del domiciliario requiere un vínculo activo con una sola EPS y al menos una IPS.",409);
+            if(routes.rows.length!==1)fail("La farmacia del domiciliario requiere una IPS asignada y un convenio institucional vigente.",409);
             const existing=await one(db,`SELECT id,nombre,sha256,fecha FROM dispensacion_evidencias_independientes
                 WHERE farmacia_id=$1 AND domiciliario_id=$2 AND clave=$3`,[member.farmacia_id,actor.id,clave.toLowerCase()]);
             if(existing){

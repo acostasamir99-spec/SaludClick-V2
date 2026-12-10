@@ -1,3 +1,4 @@
+import { conservarNombreIps, textoIps } from './nomenclatura-ips.js';
 import { checkAuthGuard, getCurrentUser, logout } from './auth.js';
 import { paginaInicio } from './roles.js';
 import { apiFetch } from './api.js';
@@ -60,7 +61,7 @@ function init() {
     serial = 0,
     closing = false,
     timer;
-  document.getElementById('epsUserName').textContent = user.nombre || 'IPS';
+  document.getElementById('epsUserName').textContent = textoIps(user.nombre) || 'IPS';
   document.getElementById('epsCloseDialog').addEventListener('click', () => dialog.close());
   document.getElementById('refreshEps').addEventListener('click', () => load());
   document.getElementById('epsBell').addEventListener('click', () => navigate('notificaciones'));
@@ -397,7 +398,7 @@ function init() {
       }
       if (view === 'notificaciones') {
         values = [
-          r.titulo + ' / #' + r.registro_id,
+          textoIps(r.titulo) + ' / #' + r.registro_id,
           r.tipo + ' / ' + fmt(r.created_at),
           r.lecturas.length ? 'LEIDA' : 'PENDIENTE',
         ];
@@ -671,7 +672,7 @@ function init() {
         key,
         label,
         key === 'correo' ? 'email' : 'text',
-        row[key],
+        key === 'nombre' ? textoIps(row[key]) : row[key],
         ['nombre', 'ciudad'].includes(key),
       ).maxLength = max;
     const b = el('button', 'Guardar perfil IPS', 'btn-primary');
@@ -681,9 +682,11 @@ function init() {
       e.preventDefault();
       b.disabled = true;
       try {
+        const datos = Object.fromEntries(new FormData(f));
+        datos.nombre = conservarNombreIps(datos.nombre, row.nombre);
         await apiFetch('/api/eps/v1/perfil', {
           method: 'PUT',
-          body: JSON.stringify({ ...Object.fromEntries(new FormData(f)), version: row.version }),
+          body: JSON.stringify({ ...datos, version: row.version }),
         });
         await load();
         document.getElementById('epsMessage').textContent = 'Perfil actualizado.';

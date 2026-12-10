@@ -19,7 +19,7 @@ function crearControlador({ buscarEntidad = buscarEntidadVigente, leer = leerAut
             try {
                 const idValido = Number.isInteger(usuarioId) && usuarioId > 0 && usuarioId <= 2147483647;
                 const eps = idValido && await buscarEntidad(usuarioId);
-                if (!eps) return res.status(403).json({ ok: false, mensaje: 'La cuenta no tiene una vinculación EPS vigente.' });
+                if (!eps) return res.status(403).json({ ok: false, mensaje: 'La cuenta no tiene una vinculación IPS vigente.' });
                 return await accion(req, res, eps);
             } catch {
                 return res.status(503).json({ ok: false, mensaje: 'No fue posible consultar la fuente original de afiliados.' });

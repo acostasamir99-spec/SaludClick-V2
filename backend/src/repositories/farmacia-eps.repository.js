@@ -30,9 +30,9 @@ function createRepository(db = pool, origen = require('./afiliados-origen.reposi
         return rows[0] || null;
     }
     function scope(link) {
-        if (!link) return { estado: 'SIN_VINCULO', eps: null, mensaje: 'No tienes una EPS vinculada. Solicita la vinculación al personal administrativo autorizado.' };
-        if (link.eps_activa !== true) return { estado: 'EPS_NO_VIGENTE', eps: null, mensaje: 'La EPS vinculada no está vigente. No se pueden consultar sus pacientes.' };
-        return { estado: 'VINCULADA', eps: { id: link.eps_id, nombre: link.nombre }, mensaje: 'Consulta limitada a tu EPS vinculada.' };
+        if (!link) return { estado: 'SIN_VINCULO', eps: null, mensaje: 'No tienes una IPS vinculada. Solicita la vinculación al personal administrativo autorizado.' };
+        if (link.eps_activa !== true) return { estado: 'EPS_NO_VIGENTE', eps: null, mensaje: 'La IPS vinculada no está vigente. No se pueden consultar sus pacientes.' };
+        return { estado: 'VINCULADA', eps: { id: link.eps_id, nombre: link.nombre }, mensaje: 'Consulta limitada a tu IPS vinculada.' };
     }
     async function consultar(farmaciaId, options) {
         return transaction(true, async client => {
@@ -65,9 +65,9 @@ function createRepository(db = pool, origen = require('./afiliados-origen.reposi
             const locked = await client.query('SELECT id,rol_id,estado FROM usuarios WHERE id=ANY($1::int[]) ORDER BY id FOR UPDATE', [[actorId, farmaciaId]]);
             const actor = locked.rows.find(u => u.id === actorId), farmacia = locked.rows.find(u => u.id === farmaciaId);
             if (actor?.rol_id !== 1 || actor.estado !== 'ACTIVO' || farmacia?.rol_id !== 3 || farmacia.estado !== 'ACTIVO') throw error(403, 'CUENTA_NO_VIGENTE', 'Se requiere un administrador y una cuenta Farmacia activos.');
-            if (!(await client.query(INDEX_SQL)).rows[0]?.valido) throw error(503, 'FARMACIA_EPS_SCHEMA_PENDING', 'La vinculación requiere instalar primero la protección de una sola EPS activa. No se realizaron cambios.');
+            if (!(await client.query(INDEX_SQL)).rows[0]?.valido) throw error(503, 'FARMACIA_EPS_SCHEMA_PENDING', 'La vinculación requiere instalar primero la protección de una sola IPS activa. No se realizaron cambios.');
             const eps = await client.query('SELECT id,nombre FROM eps_entidades WHERE id=$1 AND activa=true FOR SHARE', [input.epsId]);
-            if (!eps.rows[0]) throw error(400, 'EPS_NO_VIGENTE', 'Selecciona una EPS existente y vigente.');
+            if (!eps.rows[0]) throw error(400, 'EPS_NO_VIGENTE', 'Selecciona una IPS existente y vigente.');
             const current = await links(client, farmaciaId, true);
             if (current ? (!input.vinculoActual || current.id !== input.vinculoActual.id || current.version !== input.vinculoActual.version) : input.vinculoActual !== null) throw error(409, 'FARMACIA_EPS_CONFLICTO', 'La vinculación cambió. Consulta su estado actual antes de guardar.');
             if (current?.eps_id === input.epsId) return { vinculoActual: { id: current.id, version: current.version, epsId: current.eps_id }, sinCambios: true };

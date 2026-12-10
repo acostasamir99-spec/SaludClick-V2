@@ -3,6 +3,7 @@ const validator=require('../validators/farmacia-existencias.validator');
 const {presentar}=require('./farmacia-existencias.service');
 const {fallo}=require('../config/farmacia-operacion');
 function safe(value){return String(value??'').replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'').slice(0,32767);}
+const textoIps = value => typeof value === 'string' ? value.replace(/\bEPS\b/gi,'IPS') : value;
 async function generar(rows,now=new Date(),filters={},scope={tipo:'CATALOGO_GLOBAL'}) {
     const book=new ExcelJS.Workbook();book.creator='SaludClick';book.created=now;
     const propio=scope.tipo==='FARMACIA_PROPIA';
@@ -86,9 +87,9 @@ async function generarInventario(snapshot, indicadores, estadoSolicitud, now = n
     }
 
     const resumen = hoja('Resumen', [['Indicador', 53], ['Valor', 44]]);
-    resumen.addRows([['Farmacia', safe(snapshot.farmacia)], ['Fecha y hora de generación (UTC)', now],
-        ['Alcance de existencias', snapshot.alcance.descripcion],
-        ...Object.entries(indicadores).map(([key, label]) => [label, snapshot.resumen[key] ?? 'No disponible'])]);
+    resumen.addRows([['Farmacia', safe(textoIps(snapshot.farmacia))], ['Fecha y hora de generación (UTC)', now],
+        ['Alcance de existencias', textoIps(snapshot.alcance.descripcion)],
+        ...Object.entries(indicadores).map(([key, label]) => [textoIps(label), textoIps(snapshot.resumen[key]) ?? 'No disponible'])]);
     resumen.getCell('B3').numFmt = 'yyyy-mm-dd hh:mm:ss';
     formato(resumen);
 

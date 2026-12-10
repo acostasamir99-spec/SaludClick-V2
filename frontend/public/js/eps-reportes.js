@@ -1,3 +1,4 @@
+import { textoIps } from './nomenclatura-ips.js';
 import { apiFetch } from './api.js';
 
 const porId = id => document.getElementById(id);
@@ -63,7 +64,7 @@ export function iniciarReportes() {
             ];
             csv = [['IPS', 'Desde', 'Hasta', 'Sección', 'Indicador', 'Valor'],
                 ...resumen.flatMap(([seccion, filas]) => filas.map(([indicador, valor]) =>
-                    [eps.nombre, query.get('desde') || '', query.get('hasta') || '', seccion, indicador, valor]))];
+                    [textoIps(eps.nombre), query.get('desde') || '', query.get('hasta') || '', seccion, indicador, valor]))];
             datos.replaceChildren(...resumen.map(([titulo, filas]) => tabla(titulo, filas)));
             datos.hidden = false;
             exportar.disabled = false;

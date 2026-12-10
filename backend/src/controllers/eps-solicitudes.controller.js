@@ -29,18 +29,18 @@ function crearControlador(repo = crearRepositorio()) {
         return async (req, res) => {
             res.set('Cache-Control', 'no-store');
             const id = entero(String(req.usuario?.id));
-            if (!id) return res.status(403).json({ ok: false, mensaje: 'Acceso EPS denegado.' });
+            if (!id) return res.status(403).json({ ok: false, mensaje: 'Acceso IPS denegado.' });
             try {
                 const resultado = await accion(req, id);
                 if (resultado === null) {
-                    return res.status(403).json({ ok: false, mensaje: 'La cuenta no tiene una vinculación EPS vigente.' });
+                    return res.status(403).json({ ok: false, mensaje: 'La cuenta no tiene una vinculación IPS vigente.' });
                 }
                 if (resultado.status) {
                     return res.status(resultado.status).json({ ok: false, mensaje: resultado.mensaje });
                 }
                 return res.json({ ok: true, ...resultado });
             } catch {
-                return res.status(503).json({ ok: false, mensaje: 'No fue posible verificar las solicitudes de tu EPS.' });
+                return res.status(503).json({ ok: false, mensaje: 'No fue posible verificar las solicitudes de tu IPS.' });
             }
         };
     }

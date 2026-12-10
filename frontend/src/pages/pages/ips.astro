@@ -3,7 +3,7 @@ import DashboardMenu from "../../components/DashboardMenu.astro";
 import Layout from "../../layouts/Layout.astro";
 import HistorialEntregas from "../../components/HistorialEntregas.astro";
 const consultas = [
-  { id: 'afiliados', titulo: 'Afiliados', icono: 'fa-user-group', columnas: [['paciente', 'Afiliado'], ['tipo_documento', 'Tipo'], ['cedula', 'Documento'], ['eps', 'EPS'], ['estado', 'Estado'], ['cuenta', 'Cuenta'], ['ficha', 'Ficha']] },
+  { id: 'afiliados', titulo: 'Afiliados', icono: 'fa-user-group', columnas: [['paciente', 'Afiliado'], ['tipo_documento', 'Tipo'], ['cedula', 'Documento'], ['eps', 'IPS'], ['estado', 'Estado'], ['cuenta', 'Cuenta'], ['ficha', 'Ficha']] },
   { id: 'farmacias', titulo: 'Farmacias vinculadas', icono: 'fa-prescription-bottle-medical', columnas: [['farmacia', 'Farmacia'], ['eps', 'IPS'], ['ciudad', 'Ciudad']] },
   { id: 'notificaciones', titulo: 'Notificaciones', icono: 'fa-bell', columnas: [['evento', 'Evento'], ['solicitud', 'Solicitud'], ['fecha', 'Fecha']] },
   { id: 'reportes', titulo: 'Reportes', icono: 'fa-chart-column', columnas: [['estado', 'Estado'], ['total', 'Autorizaciones']] },
@@ -72,7 +72,7 @@ const consultas = [
             ? <><label>Desde<input type="date" name="desde" /></label><label>Hasta<input type="date" name="hasta" /></label></>
             : <label>Buscar<input type="search" name="buscar" maxlength="120" /></label>}
           {id === 'afiliados' && <>
-            <label>EPS<select name="eps"><option value="">Todas</option></select></label>
+            <label>IPS<select name="eps"><option value="">Todas</option></select></label>
             <label>Estado<select name="estado"><option value="">Todos</option></select></label>
           </>}
           <button type="submit" class="ad-primary">{id === 'reportes' ? 'Consultar' : 'Buscar'}</button>

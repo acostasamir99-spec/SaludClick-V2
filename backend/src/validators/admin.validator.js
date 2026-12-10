@@ -55,7 +55,7 @@ function validarCrearCuenta(entrada) {
     }
 
     if (!Number.isInteger(rolId) || !ROLES_CUENTA.has(rolId)) {
-        throw errorValidacionCuenta("Selecciona un rol permitido: paciente, farmacia o EPS.");
+        throw errorValidacionCuenta("Selecciona un rol permitido: paciente, farmacia o IPS.");
     }
 
     return { nombre, apellido, correo, password, rol_id: rolId };

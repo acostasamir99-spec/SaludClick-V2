@@ -1,3 +1,4 @@
+import { conservarNombreIps, textoIps } from './nomenclatura-ips.js';
 import { apiFetch } from './api.js';
 import { actualizarUsuarioSesion, getCurrentUser } from './auth.js';
 
@@ -22,15 +23,18 @@ export function iniciarPerfil() {
     const guardar = form.querySelector('button');
     let consulta = 0;
     let guardando = false;
+    let nombreGuardado;
 
     function pintar({ eps, usuario }) {
-        porId('epsPerfilEntidad').textContent = eps.nombre;
+        porId('epsPerfilEntidad').textContent = textoIps(eps.nombre);
         describir(porId('epsPerfilInstitucional'), {
             'ID de entidad': eps.id, Vínculo: 'Vigente', Correo: eps.correo,
             Teléfono: eps.telefono, Ciudad: eps.ciudad, Dirección: eps.direccion
         });
         describir(porId('epsPerfilCuenta'), { Correo: usuario.correo, Estado: usuario.estado, Rol: 'IPS' });
-        for (const campo of ['nombre', 'apellido', 'telefono', 'ciudad']) form.elements[campo].value = usuario[campo] ?? '';
+        nombreGuardado = usuario.nombre;
+        for (const campo of ['nombre', 'apellido', 'telefono', 'ciudad']) form.elements[campo].value =
+            (campo === 'nombre' ? textoIps(nombreGuardado) : usuario[campo]) ?? '';
         datos.hidden = false;
     }
 
@@ -56,12 +60,14 @@ export function iniciarPerfil() {
         const actual = ++consulta;
         estado.textContent = 'Guardando perfil…';
         try {
+            const campos = Object.fromEntries(new FormData(form));
+            campos.nombre = conservarNombreIps(campos.nombre, nombreGuardado);
             const perfil = await apiFetch('/api/eps/perfil', {
-                method: 'PUT', body: JSON.stringify(Object.fromEntries(new FormData(form)))
+                method: 'PUT', body: JSON.stringify(campos)
             });
             const { nombre, apellido } = perfil.usuario;
             actualizarUsuarioSesion({ ...getCurrentUser(), nombre, apellido });
-            porId('epsUserName').textContent = nombre;
+            porId('epsUserName').textContent = textoIps(nombre);
             if (actual === consulta) {
                 pintar(perfil);
                 estado.textContent = 'Perfil actualizado.';

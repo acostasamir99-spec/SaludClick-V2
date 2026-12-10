@@ -33,7 +33,7 @@ async function consultarAfiliados(db, ipsId, { buscar, pagina, eps = "", estado 
     const { rows: epsVigentes } = await db.query(`SELECT id,nombre FROM eps_entidades
         WHERE id IN (${convenios}) ORDER BY nombre,id`, [ipsId]);
     const nombres = new Map(epsVigentes.map(row => [row.id, row.nombre]));
-    if (eps && !nombres.has(eps)) fail("EPS no disponible en tu convenio.", 404);
+    if (eps && !nombres.has(eps)) fail("IPS no disponible en tu convenio.", 404);
     if (!nombres.size) {
         if (ficha) fail("Afiliado no encontrado.", 404);
         return { filas: [], total: 0, pagina: 1, paginas: 1, eps: [], estados: [] };

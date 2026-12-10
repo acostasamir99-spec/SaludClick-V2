@@ -7,21 +7,21 @@ function databaseFailure(error) {
       status: 503,
       codigo: 'EPS_PRISMA_CLIENT_PENDING',
       mensaje:
-        'El backend usa un cliente Prisma sin los modelos EPS. Regenera el cliente y reinicia el backend.',
+        'El backend usa un cliente Prisma sin los modelos IPS. Regenera el cliente y reinicia el backend.',
     };
   if (has(['P2021', 'P2022', '42P01', '42703']))
     return {
       status: 503,
       codigo: 'EPS_SCHEMA_PENDING',
       mensaje:
-        'La base principal todavia no tiene el esquema EPS requerido. Su migracion necesita autorizacion antes de aplicarse.',
+        'La base principal todavia no tiene el esquema IPS requerido. Su migracion necesita autorizacion antes de aplicarse.',
     };
   if (has(['P1000', 'P1010', '28P01', '28000', '42501']))
     return {
       status: 503,
       codigo: 'EPS_DATABASE_PERMISSION',
       mensaje:
-        'La conexion del backend no tiene acceso suficiente a la base EPS. Revisa sus permisos privados; no cambies credenciales desde el panel.',
+        'La conexion del backend no tiene acceso suficiente a la base IPS. Revisa sus permisos privados; no cambies credenciales desde el panel.',
     };
   if (
     has([
@@ -42,12 +42,12 @@ function databaseFailure(error) {
       status: 503,
       codigo: 'EPS_DATABASE_UNAVAILABLE',
       mensaje:
-        'La base de datos EPS no esta disponible temporalmente. Verifica la conexion del backend y vuelve a intentar.',
+        'La base de datos IPS no esta disponible temporalmente. Verifica la conexion del backend y vuelve a intentar.',
     };
   return {
     status: 500,
     codigo: 'EPS_OPERATION_FAILED',
-    mensaje: 'No se pudo completar la operacion EPS. Revisa el diagnostico del backend.',
+    mensaje: 'No se pudo completar la operacion IPS. Revisa el diagnostico del backend.',
   };
 }
 function safeDiagnostic(error, phase) {

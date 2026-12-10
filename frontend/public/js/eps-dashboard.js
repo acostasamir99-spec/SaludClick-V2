@@ -1,3 +1,4 @@
+import { textoIps } from './nomenclatura-ips.js';
 import { apiFetch } from './api.js';
 
 const porId = id => document.getElementById(id);
@@ -83,14 +84,14 @@ export function iniciarDashboard() {
         const lista = nodo('ul', undefined, 'eps-dash-lista');
         for (const aviso of notificaciones) {
             const fila = nodo('li');
-            fila.append(nodo('strong', aviso.titulo), nodo('p', `${fechaVisible(aviso.fecha)} · ${aviso.leida_at ? 'Leída' : 'No leída'}`));
+            fila.append(nodo('strong', textoIps(aviso.titulo)), nodo('p', `${fechaVisible(aviso.fecha)} · ${aviso.leida_at ? 'Leída' : 'No leída'}`));
             lista.append(fila);
         }
         avisos.replaceChildren(lista);
     }
 
     function pintar({ eps, afiliados, solicitudes, farmacias }) {
-        titular.textContent = eps.nombre;
+        titular.textContent = textoIps(eps.nombre);
         const estados = solicitudes.estados.map(item => ({ etiqueta: item.estado ?? 'Sin estado', total: item.total }));
         const principales = ['PENDIENTE', 'APROBADA', 'PREPARANDO', 'ENTREGADA'];
         const conteoEstados = principales.map(etiqueta => ({ etiqueta, total: estados.find(e => e.etiqueta === etiqueta)?.total ?? 0 }))

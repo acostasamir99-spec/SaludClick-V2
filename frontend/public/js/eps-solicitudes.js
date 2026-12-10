@@ -1,3 +1,4 @@
+import { textoIps } from './nomenclatura-ips.js';
 import { apiFetch } from './api.js';
 
 const porId = id => document.getElementById(id);
@@ -49,7 +50,7 @@ export function iniciarSolicitudes() {
             const { eps, solicitud } = await apiFetch(`/api/eps/solicitudes/${id}`);
             if (consulta !== cargaDetalle || !detalle.open) return;
             porId('epsSolicitudResumen').textContent = `${fechaVisible(solicitud.fecha)} · ${estadoVisible(solicitud.estado)} · ${farmaciaVisible(solicitud.farmacia)}`;
-            porId('epsSolicitudPaciente').textContent = `${nombrePaciente(solicitud.paciente)} · ${documentoPaciente(solicitud.paciente)} · ${eps.nombre}`;
+            porId('epsSolicitudPaciente').textContent = `${nombrePaciente(solicitud.paciente)} · ${documentoPaciente(solicitud.paciente)} · ${textoIps(eps.nombre)}`;
             pintarLista(porId('epsSolicitudMedicamentos'), solicitud.medicamentos.map(medicamentoVisible), 'Sin medicamentos registrados.');
             porId('epsSolicitudFormula').textContent = formulaVisible(solicitud.formula_asociada);
             pintarLista(porId('epsSolicitudHistorial'), solicitud.historial.map(e => `${fechaVisible(e.fecha)} · ${estadoVisible(e.estado_anterior)} → ${estadoVisible(e.estado)}`), 'Sin cambios registrados.');
@@ -77,7 +78,7 @@ export function iniciarSolicitudes() {
             for (const solicitud of solicitudes) {
                 const fila = filas.insertRow();
                 const valores = [`#${solicitud.id}`, nombrePaciente(solicitud.paciente), documentoPaciente(solicitud.paciente),
-                    eps.nombre, farmaciaVisible(solicitud.farmacia), fechaVisible(solicitud.fecha), estadoVisible(solicitud.estado)];
+                    textoIps(eps.nombre), farmaciaVisible(solicitud.farmacia), fechaVisible(solicitud.fecha), estadoVisible(solicitud.estado)];
                 for (const valor of valores) fila.insertCell().textContent = valor;
                 const medicamentos = document.createElement('ul');
                 pintarLista(medicamentos, solicitud.medicamentos.map(medicamentoVisible), 'Sin medicamentos registrados.');
@@ -91,7 +92,7 @@ export function iniciarSolicitudes() {
                 boton.addEventListener('click', () => verDetalle(solicitud.id));
                 fila.insertCell().append(boton);
             }
-            estado.textContent = actual.total ? `${eps.nombre} · ${actual.total} solicitudes` : 'Sin solicitudes para los filtros seleccionados.';
+            estado.textContent = actual.total ? `${textoIps(eps.nombre)} · ${actual.total} solicitudes` : 'Sin solicitudes para los filtros seleccionados.';
             tabla.hidden = !solicitudes.length;
             anterior.disabled = pagina <= 1;
             siguiente.disabled = pagina >= actual.paginas;

@@ -1,3 +1,4 @@
+import { textoIps } from './nomenclatura-ips.js';
 import { apiFetch } from './api.js';
 import {accionesComprobante,descargarProtegido} from './farmacia-descargas.js';
 import {estadoSolicitudFormula} from './pedido-temporal.js';
@@ -603,7 +604,7 @@ export function initFarmaciaSolicitudes({ root = document, request = apiFetch, i
             content.append(node('h3', `Solicitud #${pedido.id} · ${statusLabel(pedido)}`), node('p', date(pedido.fecha)));
             content.append(node('p', `Modalidad: ${pedido.solo_formula || pedido.tipo_entrega === 'DOMICILIO' ? 'Domicilio' : 'Recoger en farmacia'}`));
             content.append(node('p', `Paciente: ${nombrePaciente(pedido.usuario)}`), node('p', documentoPaciente(pedido.usuario)));
-            if(pedido.eps)content.append(node('p',`IPS: ${pedido.eps}`));
+            if(pedido.eps)content.append(node('p',`IPS: ${textoIps(pedido.eps)}`));
             if(pedido.observaciones)content.append(node('p',`Observaciones: ${pedido.observaciones}`));
             if(pedido.updated_at)content.append(node('p',`Última actualización: ${date(pedido.updated_at)}`));
             if (pedido.tipo_entrega === 'DOMICILIO') content.append(node('p', `Dirección de entrega: ${pedido.direccion || 'No registrada'}`));
@@ -713,7 +714,7 @@ export function initFarmaciaSolicitudes({ root = document, request = apiFetch, i
                     summary.append(node('h3', `Solicitud #${order.id} · ${statusLabel(order)}`), node('p', date(order.fecha)));
                     patient.className = 'farmacia-request-patient';
                     patient.append(node('strong', nombrePaciente(order.usuario)), node('p', documentoPaciente(order.usuario), 'farmacia-patient-document'));
-                    if (order.eps) patient.append(node('p', order.eps));
+                    if (order.eps) patient.append(node('p', textoIps(order.eps)));
                     if (order.detalles.length) {
                         const medications = node('ul', '');
                         for (const item of order.detalles) {

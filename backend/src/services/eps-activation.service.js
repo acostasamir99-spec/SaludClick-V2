@@ -19,7 +19,7 @@ const stop = (code) => {
 };
 function parameters(input) {
   v.object(input, ['epsId', 'accountId', 'metadata']);
-  const epsId = v.text(input.epsId, 'EPS', 80),
+  const epsId = v.text(input.epsId, 'IPS', 80),
     accountId = v.id(input.accountId),
     metadata = input.metadata || {};
   v.object(metadata, ['nit', 'correo', 'telefono', 'direccion']);
@@ -27,7 +27,7 @@ function parameters(input) {
   for (const [key, max] of Object.entries({ nit: 30, correo: 150, telefono: 20, direccion: 255 }))
     clean[key] = metadata[key] === undefined ? '' : v.text(metadata[key], key, max, false);
   if (clean.correo && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean.correo))
-    v.fail('Correo EPS invalido.');
+    v.fail('Correo IPS invalido.');
   return { epsId, accountId, metadata: clean };
 }
 function snapshotFor(input, epsId) {
@@ -39,7 +39,7 @@ function snapshotFor(input, epsId) {
     stop('EPS_SOURCE_ENTITY_NOT_ACTIVE');
   const entity = {
     id: epsId,
-    nombre: v.text(input.entidad.nombre, 'EPS', 150),
+    nombre: v.text(input.entidad.nombre, 'IPS', 150),
     ciudad: v.text(input.entidad.ciudad, 'Ciudad', 100),
   };
   if (!Array.isArray(input.afiliados) || input.afiliados.length > 10000) stop('EPS_SOURCE_INVALID');
@@ -280,7 +280,7 @@ function createActivationService({ db, readSource }) {
                 actor_id: p.accountId,
                 tipo: 'ACTIVACION',
                 registro_id: p.epsId,
-                titulo: 'Configuracion EPS y afiliados verificados',
+                titulo: 'Configuracion IPS y afiliados verificados',
                 detalle: {
                   afiliados: f.additions.length,
                   vinculaciones: f.links.length,

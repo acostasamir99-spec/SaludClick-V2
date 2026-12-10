@@ -1,3 +1,4 @@
+import { conservarNombreIps, textoIps } from './nomenclatura-ips.js';
 import { apiFetch } from './api.js';
 import { checkAuthGuard, getCurrentUser } from './auth.js';
 const node = (tag, text, cls) => {
@@ -170,7 +171,7 @@ export function mountIntegration(root) {
   function entityForm(row) {
     const fields = [
       ...(!row ? [['id', 'Identificador IPS', 'text']] : []),
-      ['nombre', 'Nombre IPS', 'text', row?.nombre],
+      ['nombre', 'Nombre IPS', 'text', textoIps(row?.nombre)],
       ['nit', 'NIT', 'text', row?.nit, false],
       ['correo', 'Correo', 'email', row?.correo, false],
       ['telefono', 'Teléfono', 'tel', row?.telefono, false],
@@ -181,7 +182,7 @@ export function mountIntegration(root) {
     form(row ? 'Actualizar IPS' : 'Registrar IPS', fields, (data) =>
       request(
         '/admin/eps' + (row ? '/' + encodeURIComponent(row.id) : ''),
-        { ...data, ...(row ? { activa: data.activa === 'true', version: row.version } : {}) },
+        { ...data, ...(row ? { nombre: conservarNombreIps(data.nombre, row.nombre), activa: data.activa === 'true', version: row.version } : {}) },
         row ? 'PUT' : 'POST',
       ),
     );
@@ -198,7 +199,7 @@ export function mountIntegration(root) {
         button('Supervisión', async () => {
           const detail = await request('/admin/eps/' + encodeURIComponent(r.id) + '/resumen');
           const d = node('dialog');
-          d.append(node('h2', 'Supervisión de ' + r.nombre));
+          d.append(node('h2', 'Supervisión de ' + textoIps(r.nombre)));
           for (const [key, value] of Object.entries(detail.estadisticas))
             d.append(node('p', key + ': ' + value));
           for (const x of detail.accesos)
@@ -273,7 +274,7 @@ export function mountIntegration(root) {
         ),
       );
       return [
-        r.nombre + ' / ' + r.id,
+        textoIps(r.nombre) + ' / ' + r.id,
         r.activa ? 'Activa' : 'Inactiva',
         r._count.accesos + ' / ' + r._count.farmacias,
         actions,
@@ -295,7 +296,7 @@ export function mountIntegration(root) {
       g.append(
         node(
           'p',
-          (a.eps?.nombre || 'IPS sin datos de contacto') + ' / ' + a.estado + ' / ' + a.regimen,
+          (textoIps(a.eps?.nombre) || 'IPS sin datos de contacto') + ' / ' + a.estado + ' / ' + a.regimen,
         ),
       );
     }
@@ -343,7 +344,7 @@ export function mountIntegration(root) {
           [
             'vinculo_id',
             'Convenio IPS',
-            convenios.map((c) => [String(c.id), c.eps.nombre]),
+            convenios.map((c) => [String(c.id), textoIps(c.eps.nombre)]),
             String(row?.vinculo_id || convenios[0]?.id || ''),
           ],
           [
@@ -376,7 +377,7 @@ export function mountIntegration(root) {
       ['Medicamento', 'IPS', 'Stock / minimo', 'Accion'],
       (r) => [
         r.medicamento.nombre,
-        r.vinculo.eps.nombre,
+        textoIps(r.vinculo.eps.nombre),
         r.stock + ' / ' + r.minimo,
         operacionHabilitada ? button('Actualizar', () => saveStock(r)) : 'Consulta',
       ],
@@ -391,7 +392,7 @@ export function mountIntegration(root) {
           r.solicitud?.estado
         ];
         return [
-          '#' + r.id + ' / ' + r.eps.nombre,
+          '#' + r.id + ' / ' + textoIps(r.eps.nombre),
           r.afiliado.nombres + ' ' + r.afiliado.apellidos,
           r.solicitud_id + ' / ' + (r.solicitud?.estado || 'Sin solicitud'),
           r.solicitud?.detalles.map((d) => d.medicamento.nombre + ' x' + d.cantidad).join(', '),
@@ -419,7 +420,7 @@ export function mountIntegration(root) {
     const list = node('div');
     g.append(list);
     await rows(list, '/notificaciones', ['Aviso', 'Fecha', 'Estado', role === 1 ? 'Acción' : 'Accion'], (r) => [
-      r.titulo,
+      textoIps(r.titulo),
       new Date(r.created_at).toLocaleString('es-CO'),
       r.leida_at ? (role === 1 ? 'Leída' : 'Leida') : 'Pendiente',
       r.leida_at

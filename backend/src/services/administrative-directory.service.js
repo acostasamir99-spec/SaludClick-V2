@@ -48,7 +48,7 @@ function filterRows(rows,f){
 }
 function createDirectoryService({local,source}){
     async function snapshot(){
-        const [accounts,eps]=await Promise.all([local.read(),source.leer().catch(()=>{throw Object.assign(new Error('No se pudo consultar la fuente EPS. El directorio completo no está disponible; no se sustituyen los datos por una lista vacía.'),{public:true,status:503});})]);
+        const [accounts,eps]=await Promise.all([local.read(),source.leer().catch(()=>{throw Object.assign(new Error('No se pudo consultar la fuente IPS. El directorio completo no está disponible; no se sustituyen los datos por una lista vacía.'),{public:true,status:503});})]);
         const data=unifiedRows(accounts,eps.afiliados);
         return {...data,filtros:{estados_afiliacion:[...new Set(eps.afiliados.map(a=>a.estado).filter(Boolean))].sort()}};
     }
@@ -70,7 +70,7 @@ function createDirectoryService({local,source}){
         let output=rows.map(r=>({clave:r.clave,nombre:r.nombre,apellido:r.apellido,correo:r.correo,tipo_registro:r.tipo_registro,rol_id:r.rol_id,estado_cuenta:r.estado_cuenta,estado_afiliacion:r.afiliados_eps.map(a=>a.estado).join(' / '),origen:r.origen,fecha_cuenta:r.created_at}));
         if(kind==='afiliados')output=rows.flatMap(r=>r.afiliados_eps.map(a=>({clave:`EPS:${a.id}`,nombre:a.nombres,apellido:a.apellidos,correo:a.correo,tipo_registro:'AFILIADO_EPS',rol_id:r.rol_id,estado_cuenta:r.estado_cuenta,estado_afiliacion:a.estado,origen:r.origen,fecha_cuenta:r.created_at})));
         if(kind==='origenes'){
-            columns=['concepto','total'];output=[{concepto:'Cuentas de acceso SaludClick',total:rows.filter(r=>r.id!==null).length},{concepto:'Afiliados EPS (incluye coincidencias)',total:rows.reduce((n,r)=>n+r.afiliados_eps.length,0)},{concepto:'Coincidencias ya incluidas',total:rows.filter(r=>r.id!==null&&r.afiliados_eps.length).length},{concepto:'Registros únicos, sin duplicar coincidencias',total:rows.length}];
+            columns=['concepto','total'];output=[{concepto:'Cuentas de acceso SaludClick',total:rows.filter(r=>r.id!==null).length},{concepto:'Afiliados IPS (incluye coincidencias)',total:rows.reduce((n,r)=>n+r.afiliados_eps.length,0)},{concepto:'Coincidencias ya incluidas',total:rows.filter(r=>r.id!==null&&r.afiliados_eps.length).length},{concepto:'Registros únicos, sin duplicar coincidencias',total:rows.length}];
         }
         return {tipo:kind,columnas:columns,filas:output.slice(0,1000),resumen:{registros:output.length,total:kind==='afiliados'?output.length:rows.length,cuentas_acceso:rows.filter(r=>r.id!==null).length,afiliados_eps:rows.reduce((n,r)=>n+r.afiliados_eps.length,0),coincidencias:rows.filter(r=>r.id!==null&&r.afiliados_eps.length).length,sin_fecha_excluidos:filtered.sinFechaExcluidos},limitado:output.length>1000,limite:1000,generadoEn:new Date().toISOString(),filtros:f,aviso:filtered.sinFechaExcluidos?'El rango usa la fecha de la cuenta local. Los afiliados sin fecha de registro en origen se excluyen del rango.':''};
     }

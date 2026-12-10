@@ -1,3 +1,4 @@
+import { textoIps } from './nomenclatura-ips.js';
 import { getToken, logout } from './auth.js';
 
 const API_BASE = (window.SALUDCLICK_API_URL || '').replace(/\/+$/, '');
@@ -28,7 +29,7 @@ export async function apiFetch(url, options = {}, responseType = 'json') {
     try { data = await response.json(); } catch { data = {}; }
     if (response.status === 401) { logout(); throw new Error('Tu sesión expiró. Inicia sesión nuevamente.'); }
     if (!response.ok || data.ok === false) {
-        const error = new Error(data.mensaje || 'No se pudo completar la operación.');
+        const error = new Error(textoIps(data.mensaje) || 'No se pudo completar la operación.');
         error.status = response.status;
         throw error;
     }

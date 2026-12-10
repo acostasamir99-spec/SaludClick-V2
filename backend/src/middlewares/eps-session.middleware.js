@@ -17,7 +17,7 @@ function createEpsSession({
       if (Number(claims.rol_id ?? claims.rol) !== 4)
         return res
           .status(403)
-          .json({ ok: false, mensaje: 'Acceso restringido al personal de EPS.' });
+          .json({ ok: false, mensaje: 'Acceso restringido al personal de IPS.' });
       const prisma = db || require('../config/prisma');
       if (!prisma.usuario?.findUnique || !prisma.epsAcceso?.findUnique)
         throw Object.assign(new Error('EPS client unavailable'), {
@@ -30,7 +30,7 @@ function createEpsSession({
       if (!user || user.rol_id !== 4 || user.estado !== 'ACTIVO')
         return res
           .status(403)
-          .json({ ok: false, mensaje: 'La cuenta EPS no tiene acceso vigente.' });
+          .json({ ok: false, mensaje: 'La cuenta IPS no tiene acceso vigente.' });
       const member = await prisma.epsAcceso.findUnique({
         where: { usuario_id: id },
         include: { eps: true },
@@ -40,7 +40,7 @@ function createEpsSession({
           ok: false,
           codigo: 'EPS_MEMBERSHIP_REQUIRED',
           mensaje:
-            'La cuenta requiere una vinculacion EPS activa, configurada por un responsable autorizado.',
+            'La cuenta requiere una vinculación IPS activa, configurada por un responsable autorizado.',
         });
       if (
         !Number.isInteger(claims.iat) ||
@@ -48,7 +48,7 @@ function createEpsSession({
       )
         return res
           .status(401)
-          .json({ ok: false, mensaje: 'La sesion EPS fue revocada. Inicia sesion nuevamente.' });
+          .json({ ok: false, mensaje: 'La sesion IPS fue revocada. Inicia sesion nuevamente.' });
       req.eps = { id: member.eps_id, actor: id };
       next();
     } catch (e) {

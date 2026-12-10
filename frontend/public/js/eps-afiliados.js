@@ -1,3 +1,4 @@
+import { textoIps } from './nomenclatura-ips.js';
 import { apiFetch } from './api.js';
 
 export function iniciarAfiliados() {
@@ -71,7 +72,7 @@ export function iniciarAfiliados() {
                 fila.insertCell().append(boton);
             }
             const coincidencias = paginaActual.total ? `${paginaActual.total} coincidencias` : 'Sin resultados';
-            estado.textContent = `${eps.nombre} · ${totalActivos} afiliados activos · ${coincidencias}`;
+            estado.textContent = `${textoIps(eps.nombre)} · ${totalActivos} afiliados activos · ${coincidencias}`;
             tabla.hidden = !afiliados.length;
             anterior.disabled = pagina <= 1;
             siguiente.disabled = pagina >= paginaActual.paginas;

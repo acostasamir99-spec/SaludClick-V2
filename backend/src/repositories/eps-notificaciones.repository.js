@@ -1,14 +1,14 @@
 const { buscarEntidadVigente } = require('./eps-afiliados.repository');
 
 const avisos = {
-    ACTIVACION: ['Activación de la cuenta', 'Se registró la activación de tu cuenta EPS.'],
+    ACTIVACION: ['Activación de la cuenta', 'Se registró la activación de tu cuenta IPS.'],
     PERFIL: ['Perfil actualizado', 'Se registró un cambio en tu perfil.', '#perfil'],
-    SOLICITUD: ['Solicitud actualizada', 'Consulta las solicitudes autorizadas de tu EPS.', '#solicitudes'],
-    SOLICITUD_NUEVA: ['Nueva solicitud', 'Una nueva solicitud de medicamentos corresponde a tu EPS.', '#solicitudes'],
-    SOLICITUD_ESTADO: ['Estado de solicitud actualizado', 'Cambió el estado de una solicitud de tu EPS.', '#solicitudes'],
-    FARMACIA: ['Convenio actualizado', 'Consulta los convenios de tu EPS.', '#farmacias'],
-    FARMACIA_VINCULADA: ['Farmacia vinculada', 'Se activó un convenio de farmacia para tu EPS.', '#farmacias'],
-    FARMACIA_DESVINCULADA: ['Farmacia desvinculada', 'Se desactivó un convenio de farmacia de tu EPS.', '#farmacias']
+    SOLICITUD: ['Solicitud actualizada', 'Consulta las solicitudes autorizadas de tu IPS.', '#solicitudes'],
+    SOLICITUD_NUEVA: ['Nueva solicitud', 'Una nueva solicitud de medicamentos corresponde a tu IPS.', '#solicitudes'],
+    SOLICITUD_ESTADO: ['Estado de solicitud actualizado', 'Cambió el estado de una solicitud de tu IPS.', '#solicitudes'],
+    FARMACIA: ['Convenio actualizado', 'Consulta los convenios de tu IPS.', '#farmacias'],
+    FARMACIA_VINCULADA: ['Farmacia vinculada', 'Se activó un convenio de farmacia para tu IPS.', '#farmacias'],
+    FARMACIA_DESVINCULADA: ['Farmacia desvinculada', 'Se desactivó un convenio de farmacia de tu IPS.', '#farmacias']
 };
 const tabla = 'eps_notificaciones_compartidas';
 const ambito = 'usuario_id=$1 AND eps_id=$2 AND rol_destinatario=4 AND tipo=ANY($3::text[])';

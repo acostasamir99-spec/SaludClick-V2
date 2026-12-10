@@ -613,7 +613,7 @@ function createService(db) {
             data: { ...data, version: { increment: 1 } },
           });
           if (changed.count !== 1) v.fail('El perfil cambio. Recarga antes de guardar.', 409);
-          await event(tx, c, 'PERFIL', c.id, 'Perfil EPS actualizado', {
+          await event(tx, c, 'PERFIL', c.id, 'Perfil IPS actualizado', {
             campos: Object.keys(data),
           });
           return tx.epsEntidad.findUnique({ where: { id: c.id } });

@@ -10,11 +10,11 @@ function responder(accion) {
     return async (req, res) => {
         res.set('Cache-Control', 'no-store');
         const usuarioId = entero(String(req.usuario?.id));
-        if (!usuarioId) return res.status(403).json({ ok: false, mensaje: 'Acceso EPS denegado.' });
+        if (!usuarioId) return res.status(403).json({ ok: false, mensaje: 'Acceso IPS denegado.' });
         try {
             const resultado = await accion(req, usuarioId);
             if (resultado?.invalida) return res.status(400).json({ ok: false, mensaje: 'Parámetros de notificaciones no válidos.' });
-            if (!resultado) return res.status(403).json({ ok: false, mensaje: 'La cuenta no tiene una vinculación EPS vigente.' });
+            if (!resultado) return res.status(403).json({ ok: false, mensaje: 'La cuenta no tiene una vinculación IPS vigente.' });
             if (resultado.encontrada === false) return res.status(404).json({ ok: false, mensaje: 'Notificación no encontrada.' });
             return res.json({ ok: true, ...resultado });
         } catch {

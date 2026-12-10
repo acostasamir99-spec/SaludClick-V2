@@ -24,9 +24,9 @@ function createService(
       data: { eps_id: epsId, actor_id: c.id, tipo, registro_id: String(id), titulo, detalle },
     });
   async function entity(tx, id) {
-    id = v.text(id, 'EPS', 80);
+    id = v.text(id, 'IPS', 80);
     const e = await tx.epsEntidad.findUnique({ where: { id } });
-    if (!e) v.fail('Entidad EPS no encontrada.', 404);
+    if (!e) v.fail('Entidad IPS no encontrada.', 404);
     return e;
   }
   async function page(model, where, q, select) {
@@ -95,8 +95,8 @@ function createService(
         data[k] = v.text(input[k] ?? '', k, max, ['nombre', 'ciudad'].includes(k));
       if (data.correo && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.correo))
         v.fail('Correo invalido.');
-      if (id && typeof input.activa !== 'boolean') v.fail('Estado de EPS invalido.');
-      const key = id ? v.text(id, 'EPS', 80) : v.text(input.id, 'EPS', 80);
+      if (id && typeof input.activa !== 'boolean') v.fail('Estado de IPS invalido.');
+      const key = id ? v.text(id, 'IPS', 80) : v.text(input.id, 'IPS', 80);
       return db.$transaction(
         async (tx) => {
           let row;
@@ -122,7 +122,7 @@ function createService(
             key,
             'CONFIGURACION',
             key,
-            id ? 'Entidad EPS actualizada' : 'Entidad EPS registrada',
+            id ? 'Entidad IPS actualizada' : 'Entidad IPS registrada',
             { campos: Object.keys(data) },
           );
           return row;
@@ -181,7 +181,7 @@ function createService(
     autorizacionesAdministrativas(c, epsId, input) {
       ownRole(c, 1);
       const q = v.query(input);
-      return page('epsAutorizacion', { eps_id: v.text(epsId, 'EPS', 80) }, q, {
+      return page('epsAutorizacion', { eps_id: v.text(epsId, 'IPS', 80) }, q, {
         id: true,
         eps_id: true,
         estado: true,
@@ -204,10 +204,10 @@ function createService(
             select: { id: true, rol_id: true, estado: true },
           });
           if (!u || u.rol_id !== 4 || u.estado !== 'ACTIVO')
-            v.fail('Se requiere una cuenta EPS activa.', 400);
+            v.fail('Se requiere una cuenta IPS activa.', 400);
           const old = await tx.epsAcceso.findUnique({ where: { usuario_id } });
           if (old && old.eps_id !== epsId)
-            v.fail('La cuenta pertenece a otra EPS. Requiere revision expresa.', 409);
+            v.fail('La cuenta pertenece a otra IPS. Requiere revision expresa.', 409);
           if (old && old.activo === input.activo) return { usuario_id, activo: old.activo };
           const row = old
             ? await tx.epsAcceso.update({
@@ -223,7 +223,7 @@ function createService(
             epsId,
             'CONFIGURACION',
             usuario_id,
-            'Acceso de cuenta EPS actualizado',
+            'Acceso de cuenta IPS actualizado',
             { activo: input.activo },
           );
           return { usuario_id: row.usuario_id, activo: row.activo };
@@ -359,7 +359,7 @@ function createService(
               farmacia: { rol_id: 3, estado: 'ACTIVO' },
             },
           });
-          if (!f) v.fail('Farmacia no vinculada a esta EPS.', 404);
+          if (!f) v.fail('Farmacia no vinculada a esta IPS.', 404);
           if (a.farmacia_vinculo_id === f.id) return { id, farmacia_id };
           if (a.farmacia_vinculo_id && a.solicitud.estado !== 'APROBADA')
             v.fail('La solicitud ya esta en proceso; no puede reasignarse.', 409);

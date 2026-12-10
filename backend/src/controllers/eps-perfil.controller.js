@@ -29,11 +29,11 @@ function responder(edicion) {
                    FROM eps_accesos a, eps_entidades e WHERE ${ambito} RETURNING ${cuenta}, ${entidad}`
                 : `SELECT ${cuenta}, ${entidad} FROM usuarios u, eps_accesos a, eps_entidades e WHERE ${ambito}`;
             const { rows: [fila] } = await db.query(consulta, [id, ...valores]);
-            if (!fila) return res.status(403).json({ ok: false, mensaje: 'La cuenta no tiene una vinculación EPS vigente.' });
+            if (!fila) return res.status(403).json({ ok: false, mensaje: 'La cuenta no tiene una vinculación IPS vigente.' });
             const { eps, ...usuario } = fila;
             return res.json({ ok: true, usuario, eps });
         } catch {
-            return res.status(503).json({ ok: false, mensaje: 'No fue posible consultar o guardar el perfil EPS.' });
+            return res.status(503).json({ ok: false, mensaje: 'No fue posible consultar o guardar el perfil IPS.' });
         }
     };
 }
@@ -46,9 +46,9 @@ async function protegerPerfilCompartido(req, res, next) {
     try {
         if (rolesCoherentes && Number.isInteger(id) && id > 0 && id <= 2147483647 &&
             await buscarEntidadVigente(id)) return next();
-        return res.status(403).json({ ok: false, mensaje: 'La cuenta no tiene una vinculación EPS vigente.' });
+        return res.status(403).json({ ok: false, mensaje: 'La cuenta no tiene una vinculación IPS vigente.' });
     } catch {
-        return res.status(503).json({ ok: false, mensaje: 'No fue posible verificar el vínculo EPS.' });
+        return res.status(503).json({ ok: false, mensaje: 'No fue posible verificar el vínculo IPS.' });
     }
 }
 

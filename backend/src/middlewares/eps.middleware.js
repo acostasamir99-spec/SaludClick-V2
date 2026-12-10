@@ -10,7 +10,7 @@ const requireEps = [
         if (rol !== 4) {
             return res.status(403).json({
                 ok: false,
-                mensaje: "Acceso restringido al personal de EPS."
+                mensaje: "Acceso restringido al personal de IPS."
             });
         }
 

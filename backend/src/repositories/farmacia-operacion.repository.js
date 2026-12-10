@@ -31,7 +31,7 @@ function createRepository(db = require('../config/database'), notificationsEnabl
     }
     async function sourceScope(c,farmaciaId,incluirDireccion=false) {
         const links=(await c.query(`SELECT ef.eps_id FROM eps_farmacias ef JOIN eps_entidades e ON e.id=ef.eps_id AND e.activa=true WHERE ef.farmacia_id=$1 AND ef.activa=true`,[farmaciaId])).rows;
-        if(links.length!==1)throw fallo(403,'FARMACIA_EPS_NO_VIGENTE','Se requiere una sola EPS vinculada y vigente.');
+        if(links.length!==1)throw fallo(403,'FARMACIA_EPS_NO_VIGENTE','Se requiere una sola IPS vinculada y vigente.');
         const original=await origen.leerAutorizados(String(links[0].eps_id),{take:50001,pagina:1,buscar:'',incluirDireccion});
         if(original.total>50000)throw fallo(503,'EPS_AMBITO_DEMASIADO_GRANDE');
         const cuentas=(await c.query(`SELECT a.afiliado_id,u.cedula,u.tipo_documento FROM afiliado_cuentas_origen a JOIN usuarios u ON u.id=a.usuario_id WHERE a.eps_id=$1 AND a.verificado_at IS NOT NULL AND u.rol_id=2 AND u.estado='ACTIVO'`,[String(links[0].eps_id)])).rows;
@@ -179,7 +179,7 @@ function createRepository(db = require('../config/database'), notificationsEnabl
             await sourceScope(c,farmaciaId);
             const link=(await c.query('SELECT eps_id FROM eps_farmacias WHERE farmacia_id=$1 AND activa=true',[farmaciaId])).rows;
             const user=(await c.query("SELECT cedula,tipo_documento FROM usuarios WHERE id=$1 AND rol_id=2 AND estado='ACTIVO' FOR SHARE",[usuarioId])).rows[0];
-            if(link.length!==1||!user?.cedula||!await origen.cuentaAutorizada(String(link[0].eps_id),afiliadoId,user.cedula,user.tipo_documento))throw fallo(403,'IDENTIDAD_NO_VERIFICADA','No se pudo verificar de forma única el tipo y número de documento en la fuente original de la EPS vinculada.');
+            if(link.length!==1||!user?.cedula||!await origen.cuentaAutorizada(String(link[0].eps_id),afiliadoId,user.cedula,user.tipo_documento))throw fallo(403,'IDENTIDAD_NO_VERIFICADA','No se pudo verificar de forma única el tipo y número de documento en la fuente original de la IPS vinculada.');
             const previous=(await c.query('SELECT afiliado_id FROM afiliado_cuentas_origen WHERE usuario_id=$1 FOR UPDATE',[usuarioId])).rows[0];
             if(previous&&previous.afiliado_id!==afiliadoId)throw fallo(409,'IDENTIDAD_EXISTENTE','La cuenta ya tiene otra identidad verificada. Se requiere revisión.');
             await c.query(`INSERT INTO afiliado_cuentas_origen(usuario_id,afiliado_id,eps_id,verificado_por) VALUES($1,$2,$3,$4)

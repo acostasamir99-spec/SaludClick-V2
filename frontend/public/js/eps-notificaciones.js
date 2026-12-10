@@ -1,3 +1,4 @@
+import { textoIps } from './nomenclatura-ips.js';
 import { apiFetch } from './api.js';
 import { getToken } from './auth.js';
 
@@ -51,7 +52,7 @@ export function iniciarNotificaciones() {
 
     function tarjeta(aviso) {
         const fila = nodo('li', '');
-        fila.append(nodo('h3', aviso.titulo), nodo('p', aviso.mensaje),
+        fila.append(nodo('h3', textoIps(aviso.titulo)), nodo('p', textoIps(aviso.mensaje)),
             nodo('p', `${tipos[aviso.tipo]} · ${fecha.format(new Date(aviso.fecha))} · ${aviso.leida_at ? 'Leída' : 'No leída'}`));
         const acciones = nodo('div', '');
         acciones.className = 'eps-avisos-controles';

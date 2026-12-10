@@ -1,3 +1,4 @@
+import { textoIps } from './nomenclatura-ips.js';
 import { apiFetch } from './api.js';
 
 const porId = id => document.getElementById(id);
@@ -35,7 +36,7 @@ export function iniciarFarmacias() {
             if (actual !== solicitudDetalle || !dialogo.open) return;
             titulo.textContent = nombreVisible(farmacia);
             const campos = {
-                ID: farmacia.id, IPS: eps.nombre, Convenio: convenioVisible(farmacia),
+                ID: farmacia.id, IPS: textoIps(eps.nombre), Convenio: convenioVisible(farmacia),
                 'Fecha del vínculo': farmacia.vinculada_at ? formatoFecha.format(new Date(farmacia.vinculada_at)) : 'Sin fecha registrada'
             };
             for (const [etiqueta, valor] of Object.entries(campos)) {
@@ -79,7 +80,7 @@ export function iniciarFarmacias() {
                 fila.insertCell().append(boton);
             }
             estado.textContent = resultado.total
-                ? `${eps.nombre} · ${resultado.total} ${resultado.total === 1 ? 'farmacia vinculada' : 'farmacias vinculadas'}`
+                ? `${textoIps(eps.nombre)} · ${resultado.total} ${resultado.total === 1 ? 'farmacia vinculada' : 'farmacias vinculadas'}`
                 : 'Sin farmacias vinculadas para la búsqueda.';
             tabla.hidden = !farmacias.length;
             pagina = resultado.pagina;

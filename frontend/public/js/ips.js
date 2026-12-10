@@ -1,5 +1,6 @@
 import { checkAuthGuard, logout } from "./auth.js";
 import { apiFetch } from "./api.js";
+import { textoIps } from "./nomenclatura-ips.js";
 
 function iniciarConsultaIps(section) {
     const form = section.querySelector("form");
@@ -37,12 +38,12 @@ function iniciarConsultaIps(section) {
                 paciente: "Afiliado", tipo_documento: "Tipo de documento", cedula: "Documento",
                 fecha_nacimiento: "Fecha de nacimiento", telefono: "Teléfono", correo: "Correo",
                 direccion: "Dirección", ciudad: "Ciudad", regimen: "Régimen",
-                eps: "EPS", estado: "Estado", cuenta: "Cuenta"
+                eps: "IPS", estado: "Estado", cuenta: "Cuenta"
             })) {
                 const term = document.createElement("dt");
                 const value = document.createElement("dd");
                 term.textContent = label;
-                value.textContent = datos.ficha[field] || "—";
+                value.textContent = (field === "eps" ? textoIps(datos.ficha[field]) : datos.ficha[field]) || "—";
                 list.append(term, value);
             }
             note.textContent = "";
@@ -82,15 +83,15 @@ function iniciarConsultaIps(section) {
                     }
                     let value = row[field];
                     if (section.dataset.ipsConsulta === "farmacias") {
-                        if (field === "eps" && value === "EPS VidaPlena") value = "IPS VidaPlena";
                         if (field === "ciudad" && row.farmacia === "Farmacia VidaSalud") value = "Medellín";
                     }
+                    if (field === "eps") value = textoIps(value);
                     cell.textContent = value != null && field === "fecha" ? date.format(new Date(value)) : (value ?? "—");
                 }
             }
             page = affiliate ? datos.pagina : target;
             if (affiliate) {
-                updateFilter(form.elements.eps, datos.eps.map(row => [row.id, row.nombre]), filters.get("eps"));
+                updateFilter(form.elements.eps, datos.eps.map(row => [row.id, textoIps(row.nombre)]), filters.get("eps"));
                 updateFilter(form.elements.estado, datos.estados.map(state => [state, state]), filters.get("estado"));
                 pageLabel.textContent = `Página ${page} de ${datos.paginas}`;
             }
@@ -388,7 +389,7 @@ function iniciarAutorizaciones(home) {
             }
             selectedPatient = datos.pacientes[0];
             options = datos.opciones.filter(row => row.afiliado_id === selectedPatient?.id);
-            if (selectedPatient && !options.length) select.add(new Option("Enviar directamente a la farmacia asignada por la EPS", "directa"));
+            if (selectedPatient && !options.length) select.add(new Option("Enviar directamente a la farmacia asignada por la IPS", "directa"));
             for (const row of options) {
                 const status = row.estado_autorizacion && (row.autorizacion_vencida
                     ? "Autorización vencida" : statusLabels[row.estado_autorizacion]);

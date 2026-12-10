@@ -9,7 +9,7 @@ function handle(action) {
             const status = schema ? 503 : conflict ? 409 : [400,403,404,409,503].includes(error.status) ? error.status : 503;
             res.status(status).json({ ok: false,
                 codigo: schema ? 'FARMACIA_EPS_SCHEMA_PENDING' : conflict ? 'FARMACIA_EPS_CONFLICTO' : error.codigo || 'FARMACIA_EPS_NO_DISPONIBLE',
-                mensaje: schema ? 'La integración EPS requiere completar el esquema autorizado.' : conflict ? 'Otra operación cambió la vinculación. Actualiza antes de continuar.' : error.codigo ? error.message : 'No se pudo consultar la vinculación o sus pacientes. Inténtalo nuevamente.' });
+                mensaje: schema ? 'La integración IPS requiere completar el esquema autorizado.' : conflict ? 'Otra operación cambió la vinculación. Actualiza antes de continuar.' : error.codigo ? error.message : 'No se pudo consultar la vinculación o sus pacientes. Inténtalo nuevamente.' });
         }
     };
 }

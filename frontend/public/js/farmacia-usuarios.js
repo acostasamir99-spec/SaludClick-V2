@@ -1,9 +1,10 @@
+import { textoIps } from './nomenclatura-ips.js';
 import { apiFetch } from './api.js';
 
 export function mostrarEPS(vinculacion) {
     const header = document.getElementById('farmaciaLinkedEps');
     if (!vinculacion || !['VINCULADA','SIN_VINCULO','EPS_NO_VIGENTE'].includes(vinculacion.estado)) throw new Error('No se pudo comprobar la IPS vinculada.');
-    header.textContent = vinculacion.eps ? `IPS vinculada: ${vinculacion.eps.nombre}` : vinculacion.mensaje;
+    header.textContent = vinculacion.eps ? `IPS vinculada: ${textoIps(vinculacion.eps.nombre)}` : textoIps(vinculacion.mensaje);
     header.setAttribute('role', 'status');
 }
 export async function consultarEPS() {
@@ -46,10 +47,10 @@ export function initFarmaciaUsuarios({ initialContext = {}, onContextChange = ()
             if (allowed && page > Math.max(1, pages)) { page = Math.max(1, pages); return await load(); }
             list.replaceChildren(); get('farmaciaUsuariosTable').hidden = !allowed;
             get('farmaciaUsuariosTotal').textContent = allowed ? String(result.totalActivos) : '—';
-            get('farmaciaUsuariosEps').textContent = result.vinculacion.eps?.nombre || 'Sin IPS vigente';
+            get('farmaciaUsuariosEps').textContent = textoIps(result.vinculacion.eps?.nombre) || 'Sin IPS vigente';
             for (const paciente of pacientes) {
                 const row = document.createElement('tr');
-                for (const [label, value] of [['Nombre', paciente.nombres], ['Apellidos', paciente.apellidos], ['Tipo de documento', paciente.tipo_documento || 'No disponible'], ['Documento', paciente.documento || 'No disponible'], ['Correo', paciente.correo || 'No disponible'], ['IPS', result.vinculacion.eps.nombre], ['Estado', paciente.estado]]) {
+                for (const [label, value] of [['Nombre', paciente.nombres], ['Apellidos', paciente.apellidos], ['Tipo de documento', paciente.tipo_documento || 'No disponible'], ['Documento', paciente.documento || 'No disponible'], ['Correo', paciente.correo || 'No disponible'], ['IPS', textoIps(result.vinculacion.eps.nombre)], ['Estado', paciente.estado]]) {
                     const cell = document.createElement('td'); cell.textContent = value; cell.dataset.label = label; row.append(cell);
                 }
                 const identifier=document.createElement('td');identifier.textContent=paciente.identificador||'No disponible';identifier.dataset.label='Identificador de afiliación';row.append(identifier);

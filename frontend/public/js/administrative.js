@@ -1,3 +1,4 @@
+import { conservarNombreIps, textoIps, textoInformeIps, textoColumnaIps } from './nomenclatura-ips.js';
 import {connectAdministrative} from './administrative-transport.js';
 import {createAdministrativeChat} from './administrative-chat.js';
 import {apiFetch,apiUrl} from './api.js';
@@ -5,7 +6,7 @@ import {checkAuthGuard,getCurrentUser,getToken,logout,actualizarUsuarioSesion} f
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const date=v=>v?new Date(v).toLocaleString('es-CO'):'—';
-const role=v=>({1:'Administrador',2:'Cliente',3:'Farmacia',4:'Institucional',5:'Domiciliario'}[v]||'Sin definir');
+const role=v=>({1:'Administrador',2:'Cliente',3:'Farmacia',4:'IPS',5:'Domiciliario'}[v]||'Sin definir');
 const api=(path,options,responseType)=>apiFetch('/api/administrativo'+path,options,responseType);
 const mutate=(path,body,method='POST')=>api(path,{method,body:JSON.stringify(body)});
 const client=document.body.dataset.client==='true';
@@ -62,7 +63,7 @@ function recordDialog(title,html){
 }
 async function userDetail(key){
     const {registro:u}=await api('/usuarios/directorio/'+encodeURIComponent(key));
-    recordDialog('Detalle del registro',`<dl>${[['Nombre',`${u.nombre} ${u.apellido}`],['Correo',u.correo],['Documento',u.cedula],['Tipo de documento',u.tipo_documento],['Origen',u.origen==='EPS'?'IPS':u.origen],['Rol / tipo',u.id===null?'Afiliado IPS sin cuenta de acceso':role(u.rol_id)],['Estado de cuenta',u.estado_cuenta],['Registro de cuenta',u.created_at?date(u.created_at):'No disponible en origen']].map(([label,value])=>`<dt>${label}</dt><dd>${esc(value||'Sin registrar')}</dd>`).join('')}</dl>${u.afiliados_eps.length?`<h3>Datos originales IPS · solo lectura</h3>${table(['Identificador','Nombre y apellidos','Documento','Correo','Estado original'],u.afiliados_eps.map(a=>`<tr><td>${esc(a.id)}</td><td>${esc(a.nombres)} ${esc(a.apellidos)}</td><td>${esc(a.tipo_documento)} ${esc(a.documento)}</td><td>${esc(a.correo)}</td><td>${esc(a.estado)}</td></tr>`).join(''))}`:''}${u.revision_identidad?'<p role="status">Hay una posible coincidencia de documento que requiere revisión. Los registros se conservan por separado.</p>':''}`);
+    recordDialog('Detalle del registro',`<dl>${[['Nombre',`${u.nombre} ${u.apellido}`],['Correo',u.correo],['Documento',u.cedula],['Tipo de documento',u.tipo_documento],['Origen',textoIps(u.origen)],['Rol / tipo',u.id===null?'Afiliado IPS sin cuenta de acceso':role(u.rol_id)],['Estado de cuenta',u.estado_cuenta],['Registro de cuenta',u.created_at?date(u.created_at):'No disponible en origen']].map(([label,value])=>`<dt>${label}</dt><dd>${esc(value||'Sin registrar')}</dd>`).join('')}</dl>${u.afiliados_eps.length?`<h3>Datos originales IPS · solo lectura</h3>${table(['Identificador','Nombre y apellidos','Documento','Correo','Estado original'],u.afiliados_eps.map(a=>`<tr><td>${esc(a.id)}</td><td>${esc(a.nombres)} ${esc(a.apellidos)}</td><td>${esc(a.tipo_documento)} ${esc(a.documento)}</td><td>${esc(a.correo)}</td><td>${esc(a.estado)}</td></tr>`).join(''))}`:''}${u.revision_identidad?'<p role="status">Hay una posible coincidencia de documento que requiere revisión. Los registros se conservan por separado.</p>':''}`);
 }
 function directoryToolbar(available){
     const select=(name,label,options)=>`<label>${label}<select name="${name}"><option value="">Todos</option>${options.map(([key,value])=>`<option value="${esc(key)}" ${String(filters[name]||'')===String(key)?'selected':''}>${esc(value)}</option>`).join('')}</select></label>`;
@@ -70,7 +71,7 @@ function directoryToolbar(available){
 }
 async function userList(){
     const r=await api('/usuarios?'+query());users=r.usuarios;page=r.page;const s=r.resumen;
-    return `<section class="ad-card"><div class="ad-heading"><h2>Usuarios · directorio unificado</h2><button type="button" id="newUser" class="ad-primary">Crear cuenta local</button></div><p id="directorySummary">${s.registros_unicos} registros únicos · ${s.cuentas_acceso} cuentas SaludClick · ${s.afiliados_eps} afiliados IPS · ${s.coincidencias} coincidencias.</p><p class="ad-muted">Las coincidencias se muestran una sola vez. Los registros IPS se consultan en origen y no reciben acceso automáticamente.</p>${s.revision_identidad?`<p role="status">${s.revision_identidad} coincidencias posibles requieren revisión de identidad.</p>`:''}${directoryToolbar(r.filtros)}${table(['Nombre y correo','Documento','Rol o tipo de registro','Estado','Origen','Acciones'],users.map(u=>`<tr data-record="${esc(u.clave)}"><td>${esc(u.nombre)} ${esc(u.apellido)}<small>${esc(u.correo||'Sin correo')}</small></td><td>${esc(u.tipo_documento||'')} ${esc(u.cedula||'Sin documento')}</td><td>${u.id===null?'Afiliado IPS · sin acceso':role(u.rol_id)}${u.id!==null&&u.afiliados_eps.length?'<small>Cuenta y afiliación IPS</small>':''}</td><td>${badge(u.id===null?u.estado:u.estado_cuenta)}${u.id===null?'<small>Sin cuenta de acceso</small>':u.afiliados_eps.map(a=>`<small>Afiliación: ${esc(a.estado)}</small>`).join('')}</td><td>${badge(u.origen==='EPS'?'IPS':u.origen)}${u.revision_identidad?'<small>Revisar identidad</small>':''}</td><td><button type="button" data-user-detail="${esc(u.clave)}">Consultar</button> ${u.acciones.editar?`<button type="button" data-user="${u.id}">Editar cuenta</button>`:u.id===null?'Solo lectura':'Cuenta protegida'}</td></tr>`).join(''))}${pagination(r.total,r.limit)}</section>`;
+    return `<section class="ad-card"><div class="ad-heading"><h2>Usuarios · directorio unificado</h2><button type="button" id="newUser" class="ad-primary">Crear cuenta local</button></div><p id="directorySummary">${s.registros_unicos} registros únicos · ${s.cuentas_acceso} cuentas SaludClick · ${s.afiliados_eps} afiliados IPS · ${s.coincidencias} coincidencias.</p><p class="ad-muted">Las coincidencias se muestran una sola vez. Los registros IPS se consultan en origen y no reciben acceso automáticamente.</p>${s.revision_identidad?`<p role="status">${s.revision_identidad} coincidencias posibles requieren revisión de identidad.</p>`:''}${directoryToolbar(r.filtros)}${table(['Nombre y correo','Documento','Rol o tipo de registro','Estado','Origen','Acciones'],users.map(u=>`<tr data-record="${esc(u.clave)}"><td>${esc(Number(u.rol_id)===4?textoIps(u.nombre):u.nombre)} ${esc(u.apellido)}<small>${esc(u.correo||'Sin correo')}</small></td><td>${esc(u.tipo_documento||'')} ${esc(u.cedula||'Sin documento')}</td><td>${u.id===null?'Afiliado IPS · sin acceso':role(u.rol_id)}${u.id!==null&&u.afiliados_eps.length?'<small>Cuenta y afiliación IPS</small>':''}</td><td>${badge(u.id===null?u.estado:u.estado_cuenta)}${u.id===null?'<small>Sin cuenta de acceso</small>':u.afiliados_eps.map(a=>`<small>Afiliación: ${esc(a.estado)}</small>`).join('')}</td><td>${badge(textoIps(u.origen))}${u.revision_identidad?'<small>Revisar identidad</small>':''}</td><td><button type="button" data-user-detail="${esc(u.clave)}">Consultar</button> ${u.acciones.editar?`<button type="button" data-user="${u.id}">Editar cuenta</button>`:u.id===null?'Solo lectura':'Cuenta protegida'}</td></tr>`).join(''))}${pagination(r.total,r.limit)}</section>`;
 }
 function bindUsers(){
     $('newUser').addEventListener('click',()=>openUser());
@@ -110,6 +111,7 @@ function openUser(user){
     editingUser=user;
     const form=$('userForm');form.reset();$('userFormNotice').textContent='';
     for(const key of ['id','nombre','apellido','correo','cedula','telefono','ciudad','estado']) if(user&&form.elements[key]) form.elements[key].value=user[key]??'';
+    if(Number(user?.rol_id)===4)form.elements.nombre.value=textoIps(user.nombre)??'';
     const roleField=form.elements.rol_id;
     if(user){
         const current=String(user.rol_id??'');
@@ -133,7 +135,7 @@ function reports(){return `<section class="ad-card"><h2>Informes administrativos
 async function getReport(format='json'){
     const form=$('reportForm');if(!form.reportValidity())return;const data=Object.fromEntries(new FormData(form));const type=data.tipo;delete data.tipo;data.formato=format;
     const path='/informes/'+type+'?'+new URLSearchParams(data);
-    if(format==='json'){const {informe:r}=await api(path);const keys=r.columnas||Object.keys(r.filas[0]||{});$('reportResult').innerHTML=`<p>${r.filas.length} registros mostrados de ${esc(r.resumen?.registros??r.filas.length)}; total: ${esc(r.resumen?.total??r.filas.length)} · ${date(r.generadoEn)}${r.limitado?' · Límite alcanzado: acota las fechas.':''}</p>${r.resumen?.cuentas_acceso!==undefined?`<p>${r.resumen.cuentas_acceso} cuentas de acceso; ${r.resumen.afiliados_eps} afiliados IPS; ${r.resumen.coincidencias} coincidencias ya incluidas.</p>`:''}${r.aviso?`<p role="status">${esc(r.aviso)}</p>`:''}${table(keys,r.filas.map(row=>`<tr>${keys.map(k=>`<td>${esc(row[k])}</td>`).join('')}</tr>`).join(''))}`;return;}
+    if(format==='json'){const {informe:r}=await api(path);const keys=r.columnas||Object.keys(r.filas[0]||{});$('reportResult').innerHTML=`<p>${r.filas.length} registros mostrados de ${esc(r.resumen?.registros??r.filas.length)}; total: ${esc(r.resumen?.total??r.filas.length)} · ${date(r.generadoEn)}${r.limitado?' · Límite alcanzado: acota las fechas.':''}</p>${r.resumen?.cuentas_acceso!==undefined?`<p>${r.resumen.cuentas_acceso} cuentas de acceso; ${r.resumen.afiliados_eps} afiliados IPS; ${r.resumen.coincidencias} coincidencias ya incluidas.</p>`:''}${r.aviso?`<p role="status">${esc(r.aviso)}</p>`:''}${table(keys.map(textoColumnaIps),r.filas.map(row=>`<tr>${keys.map(k=>`<td>${esc(textoInformeIps(k,row[k],row))}</td>`).join('')}</tr>`).join(''))}`;return;}
     const response=await fetch(apiUrl('/api/administrativo'+path),{headers:{Authorization:'Bearer '+getToken()}});
     if(response.status===401){logout();return;}
     if(!response.ok){const error=await response.json().catch(()=>({}));throw new Error(error.mensaje||'No se pudo exportar el informe.');}
@@ -192,6 +194,7 @@ async function start(){
                 if (!data.cedula) delete data.cedula;
                 if (!data.password) delete data.password;
                 const old = editingUser;
+                if(Number(old?.rol_id)===4)data.nombre=conservarNombreIps(data.nombre,old.nombre);
                 if (old && ((data.rol_id && data.rol_id !== old.rol_id) || data.estado !== old.estado) &&
                     !confirm('El cambio de rol o estado revoca las sesiones. ¿Deseas continuar?')) return;
             }

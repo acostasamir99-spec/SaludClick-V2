@@ -1,3 +1,4 @@
+import { textoIps } from './nomenclatura-ips.js';
 import { checkAuthGuard, getCurrentUser, logout } from "./auth.js";
 import { iniciarAfiliados } from "./eps-afiliados.js";
 import { iniciarSolicitudes } from "./eps-solicitudes.js";
@@ -44,7 +45,7 @@ if (checkAuthGuard()) {
             const nombre = document.getElementById("epsUserName");
             const cerrarSesion = document.getElementById("logout");
 
-            if (nombre) nombre.textContent = usuario.nombre || "IPS";
+            if (nombre) nombre.textContent = textoIps(usuario.nombre) || "IPS";
             cerrarSesion?.addEventListener("click", logout);
         });
     }
